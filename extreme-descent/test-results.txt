@@ -1,0 +1,251 @@
+
+> extreme-descent@6.0.0 test
+> node physics.test.mjs && node test-damage.js && node wild.test.mjs && node layout.test.mjs && node road.test.mjs && node stunt.test.mjs && node handling.test.mjs && node hinges.test.mjs && node lab.test.mjs && node park.test.mjs && node race.test.mjs && node roam.test.mjs && node rescue.test.mjs && node recovery.test.mjs
+
+┌─────────┬─────────────────────────────┬────────────────┬────────────────┐
+│ (index) │ car                         │ 0–100 km/h (s) │ 100–0 km/h (m) │
+├─────────┼─────────────────────────────┼────────────────┼────────────────┤
+│ 0       │ 'Veloce S9'                 │ '3.38'         │ '30.2'         │
+│ 1       │ 'Bastion 4X'                │ '5.78'         │ '42.2'         │
+│ 2       │ 'Zenith R'                  │ '2.51'         │ '30.2'         │
+│ 3       │ 'Akari RS'                  │ '3.86'         │ '35.5'         │
+│ 4       │ 'Bandit 440'                │ '5.15'         │ '37.5'         │
+│ 5       │ 'Arroyo TR'                 │ '4.50'         │ '41.4'         │
+│ 6       │ 'Mica City'                 │ '9.14'         │ '42.0'         │
+│ 7       │ 'Nebel GT'                  │ '4.45'         │ '34.2'         │
+│ 8       │ 'Chiku 800'                 │ '11.93'        │ '42.0'         │
+│ 9       │ 'Kaali LX'                  │ '11.68'        │ '41.9'         │
+│ 10      │ 'Aster 1.5'                 │ '8.87'         │ '41.9'         │
+│ 11      │ 'Sahyadri 7'                │ '9.72'         │ '42.9'         │
+│ 12      │ 'Dune X'                    │ '7.53'         │ '39.7'         │
+│ 13      │ 'Parcel K'                  │ '11.91'        │ '42.8'         │
+│ 14      │ 'Nord V6'                   │ '4.56'         │ '34.2'         │
+│ 15      │ 'Fiore Spider'              │ '4.53'         │ '33.5'         │
+│ 16      │ 'Kumo 86'                   │ '4.57'         │ '35.4'         │
+│ 17      │ 'Pico Sport'                │ '6.14'         │ '35.5'         │
+│ 18      │ 'Killa 4WD'                 │ '9.88'         │ '42.2'         │
+│ 19      │ 'Summit S'                  │ '4.57'         │ '42.1'         │
+│ 20      │ 'Mesa 2.8'                  │ '8.81'         │ '41.7'         │
+│ 21      │ 'Rift TX'                   │ '5.26'         │ '41.7'         │
+│ 22      │ 'Goliath XL'                │ '4.04'         │ '42.2'         │
+│ 23      │ 'Regent L'                  │ '5.53'         │ '38.5'         │
+│ 24      │ 'Hoshi 16'                  │ '5.40'         │ '33.5'         │
+│ 25      │ 'Porto 67'                  │ '5.43'         │ '36.9'         │
+│ 26      │ 'Sora Z'                    │ '4.58'         │ '33.7'         │
+│ 27      │ 'Comet 390'                 │ '5.17'         │ '37.5'         │
+│ 28      │ 'Boreal 6R'                 │ '3.48'         │ '35.6'         │
+│ 29      │ 'Orion HV'                  │ '2.60'         │ '30.3'         │
+│ 30      │ 'Roccia 8'                  │ '3.38'         │ '30.2'         │
+│ 31      │ 'Tifone LM'                 │ '3.54'         │ '29.8'         │
+│ 32      │ 'Toyota Fortuner'           │ '11.20'        │ '42.0'         │
+│ 33      │ 'Rolls-Royce Phantom VIII'  │ '5.42'         │ '36.1'         │
+│ 34      │ 'Mercedes-AMG G 63'         │ '4.28'         │ '38.8'         │
+│ 35      │ 'Mahindra Thar Roxx'        │ '11.50'        │ '43.7'         │
+│ 36      │ 'Maruti Suzuki Swift'       │ '13.00'        │ '39.8'         │
+│ 37      │ 'Mahindra Scorpio-N'        │ '11.23'        │ '41.4'         │
+│ 38      │ 'Tata Nano'                 │ '29.00'        │ '44.4'         │
+│ 39      │ 'Maruti Suzuki Alto K10'    │ '13.00'        │ '42.0'         │
+│ 40      │ 'Maruti Suzuki WagonR'      │ '12.00'        │ '42.3'         │
+│ 41      │ 'Hyundai Creta'             │ '9.00'         │ '38.4'         │
+│ 42      │ 'Toyota Innova Crysta'      │ '13.00'        │ '42.1'         │
+│ 43      │ 'Range Rover Autobiography' │ '5.00'         │ '37.5'         │
+│ 44      │ 'Stretch Limousine'         │ '9.00'         │ '38.9'         │
+│ 45      │ 'Open Dune Buggy'           │ '5.00'         │ '39.5'         │
+│ 46      │ '4×4 Desert Buggy'          │ '4.00'         │ '39.2'         │
+└─────────┴─────────────────────────────┴────────────────┴────────────────┘
+All chassis passed acceleration, braking, reverse, reset, coasting, manual steering, steering return, Beginner assistance, lift-off, shifting, ice, engine damage, barrier, energy, rotation, breakable prop, transmission, cooling, slope and airborne checks.
+Passed Veloce S9
+Passed Bastion 4X
+Passed Zenith R
+Passed Akari RS
+Passed Bandit 440
+Passed Arroyo TR
+Passed Mica City
+Passed Nebel GT
+Passed Chiku 800
+Passed Kaali LX
+Passed Aster 1.5
+Passed Sahyadri 7
+Passed Dune X
+Passed Parcel K
+Passed Nord V6
+Passed Fiore Spider
+Passed Kumo 86
+Passed Pico Sport
+Passed Killa 4WD
+Passed Summit S
+Passed Mesa 2.8
+Passed Rift TX
+Passed Goliath XL
+Passed Regent L
+Passed Hoshi 16
+Passed Porto 67
+Passed Sora Z
+Passed Comet 390
+Passed Boreal 6R
+Passed Orion HV
+Passed Roccia 8
+Passed Tifone LM
+Passed Toyota Fortuner
+Passed Rolls-Royce Phantom VIII
+Passed Mercedes-AMG G 63
+Passed Mahindra Thar Roxx
+Passed Maruti Suzuki Swift
+Passed Mahindra Scorpio-N
+Passed Tata Nano
+Passed Maruti Suzuki Alto K10
+Passed Maruti Suzuki WagonR
+Passed Hyundai Creta
+Passed Toyota Innova Crysta
+Passed Range Rover Autobiography
+Passed Stretch Limousine
+Passed Open Dune Buggy
+Passed 4×4 Desert Buggy
+Palm Launch 1.54 seconds airborne
+Mesa Flight 1.54 seconds airborne
+Ice Lift 1.50 seconds airborne
+Timber Gap 1.61 seconds airborne
+Summit Jump 1.62 seconds airborne
+202 props. Breakaway and concrete checks passed.
+Map 0 width 19.20 m, sample layout 19 gates, 287 props
+Map 1 width 25.60 m, sample layout 9 gates, 184 props
+Map 2 width 30.72 m, sample layout 6 gates, 116 props
+Map 3 width 15.36 m, sample layout 15 gates, 168 props
+Map 4 width 16.90 m, sample layout 17 gates, 229 props
+Map 5 width 21.12 m, sample layout 14 gates, 242 props
+Map 6 width 15.10 m, sample layout 12 gates, 158 props
+Map 7 width 20.48 m, sample layout 13 gates, 207 props
+Toyota Fortuner 11.20 s to 100 km/h 189.8 km/h after 140 s
+Rolls-Royce Phantom VIII 5.42 s to 100 km/h 249.9 km/h after 140 s
+Mercedes-AMG G 63 4.28 s to 100 km/h 219.9 km/h after 140 s
+Mahindra Thar Roxx 11.50 s to 100 km/h 154.9 km/h after 140 s
+Maruti Suzuki Swift 13.00 s to 100 km/h 164.8 km/h after 140 s
+Mahindra Scorpio-N 11.23 s to 100 km/h 164.9 km/h after 140 s
+Tata Nano 29.00 s to 100 km/h 104.9 km/h after 140 s
+Maruti Suzuki Alto K10 13.00 s to 100 km/h 144.9 km/h after 140 s
+Maruti Suzuki WagonR 12.00 s to 100 km/h 154.9 km/h after 140 s
+Hyundai Creta 9.00 s to 100 km/h 189.8 km/h after 140 s
+Toyota Innova Crysta 13.00 s to 100 km/h 169.8 km/h after 140 s
+Range Rover Autobiography 5.00 s to 100 km/h 249.9 km/h after 140 s
+Stretch Limousine 9.00 s to 100 km/h 187.9 km/h after 140 s
+Open Dune Buggy 5.00 s to 100 km/h 168.9 km/h after 140 s
+4×4 Desert Buggy 4.00 s to 100 km/h 184.9 km/h after 140 s
+790 870.6025015988968 791.764284176065 On target · 79 m  +279 false air 2.158333333333333 height 7.962054062469292 roll 0
+790 847.6473604810407 791.9493953891443  true air 1.5583333333333333 height 5.60882097467973 roll 0.9959379716137794
+725 798.199436647759 726.681487652475 Bullseye · 72 m  +572 false air 2.1416666666666666 height 7.537208693487926 roll 0
+1750 1838.7527789172714 1751.7654139460328 Bullseye · 87 m  +587 false air 2.3916666666666666 height 9.465067622317406 roll 0
+1750 1808.865661673987 1751.7056828630955  true air 1.5916666666666666 height 5.700799056900848 roll 0.9975922856873572
+1685 1759.4055022802752 1686.6982846159854 Bullseye · 73 m  +573 false air 2.175 height 7.63883528220299 roll 0
+2710 2784.30251906328 2711.7951958643885 On target · 73 m  +273 false air 1.9666666666666666 height 6.730191728647867 roll 0
+2710 2769.066310701567 2711.9645276472406  true air 1.5916666666666666 height 5.702945846790726 roll 0.9965508546228777
+2645 2719.298215075523 2646.685792436342 Bullseye · 73 m  +573 false air 2.175 height 7.629446507435659 roll 0
+3670 3767.5046399775897 3671.8722609474316 Bullseye · 96 m  +596 false air 2.658333333333333 height 11.129126709114871 roll 0
+3670 3730.2031590461534 3671.890599841004  true air 1.625 height 5.833857343430168 roll 0.9976053663125724
+3605 3679.8353131906424 3606.649168155718 Bullseye · 73 m  +573 false air 2.2 height 7.649106089545512 roll 0
+4630 4715.882082081177 4631.905210431731 On target · 84 m  +284 false air 2.475 height 10.939330390398595 roll 0
+4630 4680.802888942468 4631.844131572516  true air 1.425 height 5.153873096735651 roll 0.9859484068371293
+4565 4632.959413598515 4566.768849518637 On target · 66 m  +266 false air 2.025 height 7.1611923657834495 roll 0
+┌─────────┬─────────────────────────────┬─────────┬────────────────────┬────────────┐
+│ (index) │ car                         │ 100–0 m │ 0.5m drop, bump mm │ rebound mm │
+├─────────┼─────────────────────────────┼─────────┼────────────────────┼────────────┤
+│ 0       │ 'Toyota Fortuner'           │ '41.9'  │ 81                 │ -2         │
+│ 1       │ 'Rolls-Royce Phantom VIII'  │ '36.1'  │ 98                 │ -0         │
+│ 2       │ 'Mercedes-AMG G 63'         │ '38.7'  │ 50                 │ -1         │
+│ 3       │ 'Mahindra Thar Roxx'        │ '43.6'  │ 83                 │ -3         │
+│ 4       │ 'Maruti Suzuki Swift'       │ '39.8'  │ 82                 │ -3         │
+│ 5       │ 'Mahindra Scorpio-N'        │ '41.3'  │ 72                 │ -2         │
+│ 6       │ 'Tata Nano'                 │ '44.4'  │ 86                 │ -12        │
+│ 7       │ 'Maruti Suzuki Alto K10'    │ '42.0'  │ 82                 │ -4         │
+│ 8       │ 'Maruti Suzuki WagonR'      │ '42.3'  │ 96                 │ -5         │
+│ 9       │ 'Hyundai Creta'             │ '38.3'  │ 75                 │ -1         │
+│ 10      │ 'Toyota Innova Crysta'      │ '42.0'  │ 92                 │ -3         │
+│ 11      │ 'Range Rover Autobiography' │ '37.5'  │ 71                 │ -0         │
+│ 12      │ 'Stretch Limousine'         │ '38.9'  │ 94                 │ -0         │
+│ 13      │ 'Open Dune Buggy'           │ '39.4'  │ 69                 │ -1         │
+│ 14      │ '4×4 Desert Buggy'          │ '39.1'  │ 50                 │ -0         │
+└─────────┴─────────────────────────────┴─────────┴────────────────────┴────────────┘
+Fortuner 113 km/h at key-down on curved stairs. 54 runs, no rollovers. Maximum roll 9.74 deg. 2 guardrail touches on 300ms tests.
+100/200ms tests only. Peak roll 6.09 deg, lateral tyre speed 0.55 m/s, centreline offset 9.16 m
+47 chassis completed full-lock quarter turns and lateral sand starts. Offset at 90 degrees, Nano 4.77 m / limousine 11.25 m
+Service chute grip 1.03
+Quarry gravel grip 0.76
+Steel spillway grip 0.83
+fl strike [ [ 'fl', 34.99999999999993, true ] ]
+fr strike [ [ 'fr', 34.99999999999993, true ] ]
+rl strike [ [ 'rl', 34.99999999999993, true ] ]
+rr strike [ [ 'rr', 34.99999999999993, true ] ]
+boot strike [ [ 'boot', 35.00000000000014, true ] ]
+hood strike [ [ 'hood', 34.99999999999993, true ] ]
+moderate [ [ 'fl', 6.000000000000085, false ] ] 0.2100175834679152 0.06275773660196578
+Lab Toyota Fortuner Door strike 20 20 fl 15 / rl 0 / fr 0 / rr 0 / hood 0 / boot 0
+Lab Toyota Fortuner Door strike 90 90 fl 100 / rl 0 / fr 0 / rr 0 / hood 0 / boot 0
+Lab Toyota Fortuner Door strike 300 300 fl 100 / rl 0 / fr 0 / rr 0 / hood 0 / boot 0
+Lab Toyota Fortuner Frontal 130 129.95966945362392 fl 0 / rl 0 / fr 0 / rr 0 / hood 50 / boot 0
+Lab Toyota Fortuner Offset 130 129.95966945362392 fl 0 / rl 0 / fr 0 / rr 0 / hood 50 / boot 0
+Lab Toyota Fortuner Side 130 129.71834605560235 fl 0 / rl 0 / fr 87 / rr 20 / hood 0 / boot 0
+Lab Toyota Fortuner Rollover 130 130.99326488602745 fl 2 / rl 0 / fr 0 / rr 0 / hood 0 / boot 0
+240 direct panel strikes verified.
+All 47 cars passed FL contact, release, replay, recovery and repair. All six Fortuner hinges passed direct strike.
+Frontal 282 processed, largest speed error 0.370 wrong offset 0
+Offset 282 processed, largest speed error 0.370 wrong offset 0
+Side 282 processed, largest speed error 0.493 wrong offset 0
+Rollover 282 processed, largest speed error 0.000 wrong offset 0
+Frontal 20 speed 19.9 normal 19.9 body 0.03 FL stress 0.00
+Frontal 120 speed 119.9 normal 119.9 body 1.00 FL stress 0.00
+Frontal 300 speed 299.9 normal 299.8 body 1.00 FL stress 0.00
+Offset 20 speed 19.9 normal 19.9 body 0.03 FL stress 0.00
+Offset 120 speed 119.9 normal 119.9 body 1.00 FL stress 0.00
+Offset 300 speed 299.9 normal 299.8 body 1.00 FL stress 0.00
+Side 20 speed 19.7 normal 19.4 body 0.02 FL stress 0.00
+Side 120 speed 119.7 normal 117.9 body 1.00 FL stress 0.00
+Side 300 speed 299.7 normal 295.1 body 1.00 FL stress 0.00
+Rollover 20 speed 29.3 normal 22.9 body 0.04 FL stress 0.00
+Rollover 120 speed 121.2 normal 22.9 body 0.07 FL stress 0.00
+Rollover 300 speed 296.1 normal 22.8 body 0.07 FL stress 0.00
+Door strike 20 speed 20.0 normal 20.0 body 0.00 FL stress 0.15
+Door strike 120 speed 120.0 normal 120.0 body 0.00 FL stress 1.00
+Door strike 300 speed 300.0 normal 299.9 body 0.00 FL stress 1.00
+Festival run 32 1817 pts  /  Goal met air 2.47 m 101.7 flips 0 loops 1 finish 737
+Long jump 32 850 pts  /  Goal met air 2.29 m 88.8 flips 0 loops 0 finish 320
+Hang time 32 911 pts  /  Goal met air 2.78 m 93.6 flips 0 loops 0 finish 320
+Barrel roll 32 1280 pts  /  Goal met air 2.32 m 108.1 flips 1 loops 0 finish 320
+Clean landing 32 510 pts  /  Goal met air 1.05 m 30.2 flips 0 loops 0 finish 320
+Vertical loop 32 900 pts  /  Goal met air 0.00 m 0.0 flips 0 loops 1 finish 320
+Double loop 32 1800 pts  /  Goal met air 0.00 m 0.0 flips 0 loops 2 finish 640
+Precision gates 32 125 pts  /  Precision gates air 0.00 m 0.0 flips 0 loops 0 finish 132
+Barrel roll 33 1366 pts  /  Goal met air 2.52 m 125.6 flips 1 loops 0 finish 320
+Barrel roll 34 1394 pts  /  Goal met air 2.63 m 129.9 flips 1 loops 0 finish 320
+Barrel roll 35 1271 pts  /  Goal met air 2.33 m 105.9 flips 1 loops 0 finish 320
+Barrel roll 36 649 pts  /  Barrel roll air 2.42 m 111.0 flips 0 loops 0 finish 320
+Barrel roll 37 1280 pts  /  Goal met air 2.35 m 107.5 flips 1 loops 0 finish 320
+Vertical loop 32 0 pts  /  Vertical loop air 0.00 m 0.0 flips 0 loops 0 finish 92
+Editor placement, local save/reload, custom road construction and challenge selection passed
+Konkan Ghat 2900.1 m 132.98 s 4 splits 10 clean passes of 10
+PB retained, ghost rendered and hidden.
+Roam geometry 499824 triangles, 54 solids
+Free Drive takeoff 1.4083333333333334 seconds
+Tested each vehicle on 5 spawns. Upright placement, drive and rollover recovery OK.
+Toyota Fortuner 0:33 left　·　Cargo 100%　·　0 m Delivered delay 24 s elapsed 132.4 s. Collisions 0
+Toyota Fortuner 0:38 left　·　Cargo 100%　·　0 m Delivered delay 16 s elapsed 135.3 s. Collisions 0
+Tata Nano 0:31 left　·　Cargo 100%　·　0 m Delivered delay 24 s elapsed 134.5 s. Collisions 0
+Range Rover Autobiography 0:32 left　·　Cargo 100%　·　0 m Delivered delay 24 s elapsed 133.3 s. Collisions 0
+Stretch Limousine 0:32 left　·　Cargo 100%　·　0 m Delivered delay 24 s elapsed 133.0 s. Collisions 0
+Rockfall strike cargo 45.8 %
+Cargo, over-speed bridge, moving rock hit, timer, recovery, retry and PB verified.
+Clear recovery placements verified for 47 vehicles
+Festival run 32 1817 pts  /  Goal met air 2.47 m 101.7 flips 0 loops 1 finish 737
+Long jump 32 850 pts  /  Goal met air 2.29 m 88.8 flips 0 loops 0 finish 320
+Hang time 32 911 pts  /  Goal met air 2.78 m 93.6 flips 0 loops 0 finish 320
+Barrel roll 32 1280 pts  /  Goal met air 2.32 m 108.1 flips 1 loops 0 finish 320
+Clean landing 32 510 pts  /  Goal met air 1.05 m 30.2 flips 0 loops 0 finish 320
+Vertical loop 32 900 pts  /  Goal met air 0.00 m 0.0 flips 0 loops 1 finish 320
+Double loop 32 1800 pts  /  Goal met air 0.00 m 0.0 flips 0 loops 2 finish 640
+Precision gates 32 125 pts  /  Precision gates air 0.00 m 0.0 flips 0 loops 0 finish 132
+Touchdown 32 1262 pts  /  Goal met air 1.05 m 30.2 flips 0 loops 0 finish 320
+Barrel roll 33 1366 pts  /  Goal met air 2.52 m 125.6 flips 1 loops 0 finish 320
+Barrel roll 34 1394 pts  /  Goal met air 2.63 m 129.9 flips 1 loops 0 finish 320
+Barrel roll 35 1271 pts  /  Goal met air 2.33 m 105.9 flips 1 loops 0 finish 320
+Barrel roll 36 649 pts  /  Barrel roll air 2.42 m 111.0 flips 0 loops 0 finish 320
+Barrel roll 37 1280 pts  /  Goal met air 2.35 m 107.5 flips 1 loops 0 finish 320
+Vertical loop 32 0 pts  /  Vertical loop air 0.00 m 0.0 flips 0 loops 0 finish 92
+Editor placement, local save/reload, custom road construction and challenge selection passed

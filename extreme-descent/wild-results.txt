@@ -1,0 +1,6 @@
+Palm Launch 1.55 seconds airborne
+Mesa Flight 1.53 seconds airborne
+Ice Lift 1.49 seconds airborne
+Timber Gap 1.60 seconds airborne
+Summit Jump 1.63 seconds airborne
+59 props. Breakaway and concrete checks passed.
