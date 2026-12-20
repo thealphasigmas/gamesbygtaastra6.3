@@ -1,8 +1,0 @@
-Studio Small 09 — Poly Haven
-Equirectangular studio lighting · 1024 × 512 Radiance RGBE
-https://polyhaven.com/a/studio_small_09
-https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr
-
-Released under CC0 1.0 Universal
-https://polyhaven.com/license
-https://creativecommons.org/publicdomain/zero/1.0/
