@@ -1,0 +1,41 @@
+.evaHUD{position:fixed;inset:0;pointer-events:none;color:white;font:14px Arial,sans-serif;--gold:#ffcf8f;background:radial-gradient(ellipse 80% 75%,transparent 53%,#01020588 96%,#050608e8),linear-gradient(#03060995,transparent 20%,transparent 63%,#06090ee0);font-variant-numeric:tabular-nums}
+.evaHUD button,.evaStatus{pointer-events:auto;touch-action:none;user-select:none;display:flex;gap:9px;padding:11px 15px;border:1px solid #ffffff45;background:#0d1118dc;color:white;backdrop-filter:blur(12px);border-radius:24px;min-height:42px}
+.evaHUD button:hover,.evaHUD .pressed{color:var(--gold);background:#302a21}
+.evaHUD svg{width:18px;height:18px}
+.evaName,.evaExit,.evaStatus,.evaMark,.evaPad,.evaActions,.evaTask,.evaNotice{position:absolute}
+.evaName,.evaExit,.evaStatus{top:5%}
+.evaName,.evaPad{left:4%}
+.evaName strong{display:block;letter-spacing:-1px;font-size:34px;margin-top:5px;font-weight:500}
+.evaHUD small{font-size:10px;letter-spacing:2px;color:var(--gold)}
+.evaExit,.evaActions{right:4%;display:flex;gap:7px}
+.evaStatus,.evaTask,.evaNotice{left:50%;transform:translateX(-50%);white-space:nowrap}
+.evaStatus{align-items:center;gap:20px;color:#bec8cf;pointer-events:none}
+.evaStatus b{color:#fff}
+.evaMark{display:flex;align-items:center;flex-direction:column;transform:translate(-50%,-100%);gap:10px}
+.evaMark span,.evaNotice{background:#10151de0;border-radius:16px;padding:7px 13px;border:1px solid #ffffff33;font-size:12px;white-space:nowrap}
+.evaMark i{width:13px;height:13px;background:#15120e70;border:2px solid var(--gold);box-shadow:0 0 10px #000;transform:rotate(45deg)}
+.evaTask,.evaPad,.evaActions{bottom:5%}
+.evaPad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}
+.evaPad button{width:48px;height:48px}
+.evaPad button:first-child{grid-column:2}
+.evaPad button:nth-child(2){grid-column:1}
+.evaTask{text-align:center;display:grid;justify-items:center;gap:8px;text-shadow:0 1px 4px black}
+.evaHUD .evaFocus{border:none;background:transparent;backdrop-filter:none;font-size:20px;padding:0;min-height:26px;text-shadow:0 1px 5px black}
+.evaFocus b{font-weight:400;color:var(--gold);font-size:15px}
+.evaFocus svg{fill:var(--gold);color:var(--gold)}
+.evaHUD .evaAction{background:var(--gold);color:#20180e;min-width:192px}
+.evaActions{flex-direction:column}
+.evaActions kbd{color:#d0c7bc;font-size:11px}
+.evaHints{margin-top:4px;font-size:12px;color:#e6e6e6}
+.evaNotice{bottom:calc(100% + 12px)}
+.evaComplete{font-size:21px;display:flex;align-items:center;gap:8px;color:var(--gold)}
+.evaEnd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#05070ee8;font-size:26px;pointer-events:auto}
+@media(max-width:800px){
+.evaHUD{font-size:12px}.evaName,.evaExit{top:3%}.evaName strong{font-size:23px}.evaHUD small{font-size:8px;letter-spacing:1px}
+.evaExit button,.evaActions button{padding:8px;min-height:36px}.evaExit{gap:4px}
+.evaStatus{top:calc(3% + 56px);gap:14px;min-height:30px;padding:6px 12px}
+.evaHints,.evaActions kbd{display:none}.evaPad,.evaActions{bottom:3%}
+.evaPad{grid-template-columns:repeat(3,40px)}.evaPad button{height:40px;width:40px;padding:0}.evaTask{bottom:calc(3% + 98px);gap:4px}
+.evaHUD .evaFocus{font-size:17px}.evaHUD .evaAction{min-height:34px;padding:7px}
+}
+@media(max-height:550px){.evaHUD .evaTask{bottom:3%}.evaStatus{left:4%;transform:none;top:71px}.evaHints{display:none}.evaMark span{font-size:10px}}

@@ -1,0 +1,16 @@
+.wild .opsTabs{display:flex;gap:4px;margin:12px 0 18px;flex-wrap:wrap}
+.wild .opsTabs button{font-size:12px;padding:8px 10px;min-height:36px;flex:1}
+.opsTabs button[aria-pressed=true]{background:#b2eee2;color:#071317}
+.opsStats,.opsRoster{display:grid;gap:6px;grid-template-columns:repeat(3,1fr)}
+.opsStats span,.opsSlate,.wild .opsOrder,.wild .opsRoster button{background:#16222e;border-radius:9px;padding:12px;overflow-wrap:anywhere}
+.opsStats span{color:#acc3cb;font-size:12px}
+.opsStats b{display:block;margin-top:5px;color:#fff;font-size:16px;font-weight:500}
+.opsSlate,.wild .opsOrder{margin:8px 0;line-height:1.45}
+.opsSlate small,.opsRoster small,.opsOrder small{color:#9ae4d2;display:block;margin:3px 0;font-size:12px}
+.opsRoster{grid-template-columns:1fr 1fr}
+.wild .opsRoster button{display:flex;justify-content:space-between;gap:3px;font-size:13px;padding:8px}
+.opsWind{display:grid;gap:10px;grid-template-columns:45px 1fr 59px;align-items:center;padding:7px 0;font:12px monospace}
+.opsAllocation{display:block;color:#9ae4d2;font-size:13px}
+.earthDesk progress,.opsAllocation input{width:100%;accent-color:#94e6cf;min-width:0}
+.opsAllocation input{margin:5px 0;padding:0;height:28px}
+.wild button.opsOrder{display:block;width:100%;text-align:left}

@@ -1,0 +1,57 @@
+.fr{position:fixed;inset:0;color:white;font:14px Arial,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;--fr:#9fdff6;background:linear-gradient(#040810c9,transparent 39%,transparent 58%,#020613bf);user-select:none}
+.fr>div{position:absolute}
+.fr button{pointer-events:auto;touch-action:none;background:#08111dcc;border:1px solid #ffffff40;min-height:42px;padding:10px 14px;border-radius:8px;color:white}
+.fr button:hover,.fr button.down,.fr button.frPrimary{background:var(--fr);color:#050f18}
+.fr small{color:var(--fr);letter-spacing:1.45px;font:600 11px monospace;letter-spacing:1.35px}
+.fr b{display:block;font-size:clamp(21px,2.1vw,35px);letter-spacing:-.04em;margin-top:6px}
+.fr svg{width:18px;height:18px}
+.fr p{line-height:1.55;color:#e1e6ed;margin:9px 0 0}
+.frName,.frTools{top:5%;left:4%}
+.frTools{left:auto;right:4%;display:flex;gap:6px}
+.frTask,.frStats,.frModal>div{padding:20px;background:#060f1bce;border:1px solid #ffffff32;border-radius:12px;backdrop-filter:blur(16px)}
+.frTask,.frStats{top:17%;left:4%;width:min(27vw,305px)}
+.frTask b{font-size:20px}
+.frStats{right:4%;left:auto;text-align:right;width:auto}
+.frStats p{font-size:13px}
+.frMove,.frBrake,.frAction{bottom:5%;left:4%}
+.frMove{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.frMove button:first-child{grid-column:2}
+.frMove button:nth-child(2){grid-column:1}
+.frBrake{left:auto;right:4%}
+.frAction{left:50%;transform:translateX(-50%);display:flex;justify-content:center;gap:8px;flex-wrap:wrap;white-space:nowrap}
+.frAction span{width:100%;text-align:center;font-size:12px;line-height:2}
+.frMark{transform:translate(-50%,-50%);font-size:28px;text-align:center;color:white;text-shadow:0 2px 6px #000}
+.frMark span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:12px monospace;background:#071422d9;padding:6px 9px;white-space:nowrap;border-radius:4px}
+.frModal,.frSelect{pointer-events:auto;inset:0;background:#030a15be;display:grid;place-items:center;overflow:auto}
+.frModal>div{width:min(380px,95vw)}
+.frModal button{width:100%;margin-top:12px}
+.frSelect{background:linear-gradient(115deg,#040d19ef,#081623bd)}
+.frSelect .frList{position:relative;width:min(94%,990px);padding:62px 0 30px}
+.frList h1{font-size:clamp(40px,4.8vw,72px);margin:12px 0}
+.frExit{float:right}
+.frChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.frChoices button{display:block;text-align:left;padding:17px 21px;touch-action:pan-y}
+.frChoices b{display:flex;align-items:center;justify-content:space-between;font-size:22px;margin:6px 0}
+.frChoices b span{display:flex;align-items:center;gap:5px;font-size:14px}
+.frChoices button>span{font-size:13px;opacity:.85;line-height:1.4}
+.frChoices button:hover small{color:inherit}
+@media(max-width:740px),(max-height:570px){
+.frChoices{grid-template-columns:1fr}
+.frName,.frTools{top:10px}
+.frName{max-width:38%}
+.frName small,.frAction span,.frStats p{display:none}
+.frTools{top:59px;right:3%}
+.fr button{padding:8px;min-height:37px}
+.frTask,.frStats{top:104px;width:auto;max-width:71%;padding:10px}
+.frStats{top:12px;max-width:36%}
+.frTask b{font-size:16px;margin:4px 0}
+.frTask p{font-size:12px;line-height:1.3;margin:0}
+.frAction{bottom:100px;width:100%}
+.frMove,.frBrake{bottom:12px}
+.frChoices button{padding:16px}
+}
+@media(max-height:570px) and (min-width:650px){
+.frAction{bottom:12px}
+.frTask{max-width:32%;top:58px}
+.frChoices{grid-template-columns:1fr 1fr}
+}

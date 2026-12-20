@@ -1,0 +1,27 @@
+.evaScreen{position:absolute;inset:0;pointer-events:none;color:#f5f7fb;font:14px system-ui,sans-serif;background:linear-gradient(transparent 65%,#040914ad)}
+.evaScreen.visor{box-shadow:inset 0 0 11vw #030507ed,inset 0 0 18px #030507}
+.evaScreen.brief{display:flex;align-items:center;padding-left:6%;background:linear-gradient(90deg,#020711f2,transparent 80%)}
+.evaBrief{width:min(410px,90vw);pointer-events:auto;max-height:92dvh;overflow:auto;padding:22px;background:#09131ec9;border:1px solid #bcd6e336;border-radius:17px;backdrop-filter:blur(15px)}
+.evaScreen small{font:600 11px monospace;letter-spacing:2px;color:#9be6ef}
+.evaBrief h1{font-size:clamp(32px,5vw,62px);font-weight:500;letter-spacing:-.055em;margin:12px 0;line-height:1}
+.evaBrief p,.evaSelect span{line-height:1.55;color:#becbd6;font-size:13px}
+.evaScreen button{pointer-events:auto;padding:10px 14px;font-size:13px;border:1px solid #ffffff38;border-radius:10px;background:#0a1421db;color:white;touch-action:manipulation}
+.evaScreen .evaSelect{display:grid;width:100%;text-align:left;gap:3px;justify-content:start;margin:8px 0}
+.evaSelect b{font-size:16px;font-weight:550}
+.evaScreen button:hover,.evaScreen button:active,.evaScreen button.evaMain{background:#c1ebf0;color:#11212d}
+.evaSelect:hover span{color:#1d3842}
+.evaNav,.evaTitle,.evaRead,.evaTask,.evaMark,.evaPad{position:absolute;text-shadow:0 1px 6px #000}
+.evaNav,.evaPad{right:3%;display:flex;gap:5px}
+.evaTitle,.evaNav{top:4%}
+.evaTitle,.evaRead{left:3%;background:#020811bd;border-radius:9px;padding:12px 16px}
+.evaTitle strong{display:block;font-size:20px;font-weight:500}
+.evaRead,.evaPad,.evaTask{bottom:5%}
+.evaRead{font:13px/1.7 monospace}.evaRead b{font-size:19px}
+.evaPad{display:grid;grid-template-columns:repeat(3,48px)}
+.evaPad button{padding:9px 0;touch-action:none}
+.evaPad button:last-child{grid-column:1/4}
+.evaMark,.evaTask{left:50%;transform:translateX(-50%);text-align:center}
+.evaMark{font:40px/1 monospace;color:#ffcf7d;transform:translate(-50%,-50%)}
+.evaTask p{background:#030b16b8;padding:9px;border-radius:6px}
+.evaTask button{margin:3px}
+@media(max-width:800px){.evaTask{bottom:26%;width:96%;font-size:12px}.evaTitle{top:12%;padding:7px}.evaTitle strong{font-size:15px}.evaNav button{padding:8px}.evaBrief{padding:15px}.evaRead{font-size:11px}.evaPad{grid-template-columns:repeat(3,42px)}}

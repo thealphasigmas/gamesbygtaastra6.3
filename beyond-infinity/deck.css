@@ -1,0 +1,83 @@
+.deck{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#02050ac7,transparent 64%),linear-gradient(transparent 60%,#02060ee8 95%);--accent:#acdeff}
+.deck button{pointer-events:auto}
+.deckCopy,.deckRail{position:absolute;left:6%;right:6%}
+.deckCopy{top:44%;transform:translateY(-50%);animation:arrival .4s ease-out}
+@keyframes arrival{from{opacity:0;transform:translateY(-45%)}}
+.deckOver,.deckBar{text-transform:uppercase;font-size:11px;letter-spacing:2.4px;display:flex;align-items:center;gap:12px;font-weight:bold;color:var(--accent)}
+.deckOver i{background:currentColor;width:26px;height:2px}
+.deckCopy h1{font-weight:600;font-size:min(7vw,10.2vh);letter-spacing:-.065em;line-height:.97;width:min-content;margin:20px 0}
+.deckCopy p{font-size:clamp(14px,1.18vw,19px);line-height:1.55;color:#c1cbd8;width:min(400px,40vw);margin:0 0 24px}
+.deckGo{display:flex;gap:11px;flex-wrap:wrap}
+.deckGo button,.dockHud button,.deckBar button,.cameraBtn{border-radius:30px;border:1px solid #ffffff45;background:#111821a1;padding:14px 21px;font-size:14px;backdrop-filter:blur(12px)}
+.deckGo button:first-child,.dockHud .on{background:#e8f5ff;color:#0a1220;font-weight:600}
+.deckGo button:first-child:hover{background:#9addff}
+.resumeRun{font-size:13px;color:#b2dbff;padding:14px 0}
+.checkpoints{display:flex;position:absolute;gap:18px}
+.deckRail{bottom:4.8%}
+.deckBar{margin-bottom:13px;color:#f6fbff;gap:7px}
+.deckBar small{margin-left:auto;color:#abb5c2;letter-spacing:1.5px;font:12px monospace;margin-right:12px}
+.deckBar button{padding:7px}
+.deckGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;overflow:auto;pointer-events:auto;scrollbar-width:none}
+.deckGrid button{background:linear-gradient(145deg,#1a26338a,#0b111bcc);border:1px solid #ffffff24;border-radius:15px;height:clamp(76px,11.3vh,122px);padding:14px 16px;color:#bac7d8;text-align:left;flex-direction:column;align-items:flex-start;justify-content:space-between;font-size:clamp(12px,1vw,17px);white-space:nowrap}
+.deckGrid button:hover{border-color:#ffffff90;color:white}
+.deckGrid button[aria-pressed=true]{border-color:var(--accent);background:linear-gradient(135deg,#39546bbb,#142439cb);color:white}
+.deckGrid button[aria-pressed=true] svg{color:var(--accent)}
+header{z-index:3;background:linear-gradient(#01030799,transparent)}
+nav{gap:12px}
+nav button{white-space:nowrap}
+.dockHud{position:absolute;inset:0;pointer-events:none;color:#e6f4ff;font:13px monospace;text-shadow:0 1px 5px black;background:radial-gradient(transparent 45%,#030b19ba)}
+.dockHud button,.cameraBtn{pointer-events:auto;touch-action:none}
+.dockName,.dockExit,.dockRead,.dockPad,.dockEnd,.dockCross{position:absolute}
+.dockName{top:5%;left:4%;color:#a4f3ff}
+.dockName h2,.dockEnd h2{font:500 34px Arial;color:white;margin:8px 0}
+.dockExit{right:4%;top:5%}
+.dockRead{top:45%;left:4%;display:grid;gap:12px;padding:18px;border:1px solid #fff3;border-radius:14px;background:#091422cf}
+.dockRead b{display:block;font-size:19px;margin-top:4px}
+.dockPad{bottom:5%;left:3%;right:3%;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dockHud button{background:#071523cc;padding:12px 15px}
+.dockHud button:active{background:#28597e}
+.dockCross,.dockEnd{left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
+.dockCross{color:#ffba60;font-size:34px}
+.dockEnd{background:#07121af5;border:1px solid #89a8cf77;border-radius:20px;min-width:300px;padding:28px}
+.dockEnd button{display:inline-flex;margin:4px}
+.saveStatus{position:fixed;top:11%;left:50%;transform:translateX(-50%);background:#0a192ae8;border:1px solid #fff4;border-radius:24px;padding:11px 18px;z-index:90;font-size:13px;pointer-events:none}
+.cameraBtn{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:7;padding:9px 13px;opacity:.65}
+.cameraBtn:hover{opacity:1}
+.quality{display:flex;gap:5px}.quality button{padding:8px 9px;border:1px solid #fff2;border-radius:8px}.quality .active{background:#5fbfff26;border-color:var(--c)}
+.recStop{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:#a52134;padding:6px 12px;border-radius:20px;font-size:12px;z-index:20}
+.sysnote .scaleMode{padding:8px 12px;background:#0b1927c9;border:1px solid #9cbae044;border-radius:24px;margin:0 auto 8px}
+.stripChart{border:1px solid #fff2;padding:16px;border-radius:12px;font-size:13px}
+.stripChart small{letter-spacing:1.6px;color:#9bddff}
+.stripChart span{display:flex;justify-content:space-between;margin:14px 0 7px}
+.stripChart svg{display:block;width:100%;overflow:visible}
+.launchRead{font:13px monospace;color:#c6edff;letter-spacing:.5px}
+@media(max-width:1100px){.deckGrid{grid-template-columns:repeat(7,minmax(135px,1fr))}nav{gap:2px}nav button{font-size:13px;padding:10px 7px}nav svg{display:none}}
+@media(max-width:940px) and (min-width:740px){.logo span{display:none}}
+@media(max-width:739px){
+.deck{background:linear-gradient(transparent 29%,#02060dcc 55%,#03050bf9 84%)}
+.deckCopy{top:auto;bottom:calc(5vh + 135px);transform:none;animation:none}
+.deckCopy h1{font-size:clamp(36px,9.8vw,54px);width:auto;margin:10px 0}
+.deckCopy p{width:100%;max-width:440px;font-size:14px;margin-bottom:13px}
+.deckGo button{font-size:13px;padding:11px 15px}
+.deckRail{bottom:2%}.deckGrid{grid-template-columns:repeat(7,125px)}.deckGrid button{height:71px;padding:11px}.deckBar{margin-bottom:7px}.deckBar button{padding:4px}.deckOver{font-size:10px}
+.resumeRun{padding:8px 0;font-size:11px}
+.cameraBtn{top:auto;bottom:4px;right:3%;left:auto;transform:none;padding:6px}
+.dockRead{grid-template-columns:repeat(2,1fr);font-size:11px;top:20%;padding:9px;gap:6px}.dockRead b{font-size:13px}.dockName h2{font-size:23px}.dockName span{font-size:10px}.dockHud button{font-size:12px;padding:10px}.dockPad{bottom:8%}
+}
+@media(max-height:680px){.deckCopy p{display:none}.deckCopy h1{font-size:8vh;line-height:1;width:auto}.deckGrid button{height:58px;padding:8px;gap:4px}.deckGrid svg{width:16px}.deckGo button{padding:9px 15px}}
+@media(max-height:490px){.deckOver,.deckBar,.deckCopy p{display:none}.deckCopy{top:40%;bottom:auto;transform:none}.deckCopy h1{margin:6px 0}.deckRail{bottom:2%}.deckGrid button{height:39px;justify-content:center}.deckGrid svg{display:none}}
+.missionList{position:fixed;inset:0;z-index:230;background:#03070dbf;display:grid;place-items:center;color:white;backdrop-filter:blur(14px);overflow:auto;pointer-events:auto}
+.missionList section{width:min(92vw,740px);padding:24px 0}.missionList h2{font-size:clamp(24px,4vw,44px);letter-spacing:-1.5px;margin:12px 0 18px}
+.missionList small{font:11px monospace;letter-spacing:1px;color:#96d5fc}
+.missionList section>button{float:right;padding:9px 18px;border-radius:24px;background:#233441}
+.missionList section>div{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.missionList section>div button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:18px;background:#101d29e8;border-radius:14px;border:1px solid #ffffff26;gap:9px}
+.missionList section>div button:first-child{background:linear-gradient(115deg,#622f1c,#32201b)}
+.missionList section>div button:hover{border-color:#9eccfd}.missionList span{font:14px/1.4 system-ui;color:#c6d0db}.missionList b{font-size:18px}
+@media(max-width:570px){.missionList section>div{grid-template-columns:1fr}.missionList section>div button{padding:13px;gap:5px}}
+.deck .deckGo .newButton{color:#ffe0bf;border-color:#ffc69199}
+
+.deck .deckBar button.v21Link{width:auto;border-radius:32px;padding:8px 14px;letter-spacing:0;background:#262831;font:600 12px var(--type);white-space:nowrap}
+.deck .deckBar button.v21Link:first-child{color:#ffcdab;background:#40251c;border-color:#96562e}
+.deck .deckBar button.v21Link:hover{background:#3d4858}
+@media(max-width:675px){.deck .deckBar button.school21{display:none}.deck .deckBar button.v21Link{padding:7px;font-size:11px}.deck .deckBar small{display:none}}

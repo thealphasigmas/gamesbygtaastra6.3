@@ -1,0 +1,24 @@
+.asLab{position:fixed;inset:0;z-index:300;background:#070d15;color:#f4f7fa;display:flex;align-items:center;justify-content:space-between;isolation:isolate;font-family:Arial,sans-serif}
+.asView{position:absolute;right:0;width:calc(100% - min(34vw,390px));height:100%;touch-action:none;z-index:-1}
+.asView canvas{display:block;touch-action:none}
+.asTop{position:absolute;top:0;left:0;right:0;padding:22px 3vw;display:flex;justify-content:space-between;align-items:center;pointer-events:none;background:linear-gradient(#050b12bb,transparent)}
+.asTop button{pointer-events:auto}
+.asLab small{font:11px monospace;letter-spacing:1.2px;color:#9ed7e6}
+.asLab h2,.asLab h3{margin:6px 0;font-size:26px;letter-spacing:-1px;font-weight:500}
+.asConsole{width:min(40vw,428px);margin:78px 0 0 2vw;background:#101922ef;padding:20px;border-radius:20px;border:1px solid #ffffff21;max-height:calc(100dvh - 107px);overflow:auto;scrollbar-width:thin;font-size:14px}
+.asChoice,.asConsole label,.asStats{display:flex;align-items:center;gap:6px;margin:9px 0;justify-content:space-between}
+.asChoice span{flex:1}
+.asLab button,.asConsole input[type=text]{padding:10px 12px;font-size:13px;color:#ecf4fd;background:#1b2a37;border-radius:10px;border:1px solid #ffffff29}
+.asLab button:hover,.asLab button[aria-pressed=true]{background:#2c4b5f;border-color:#8fd9e8}
+.asLab button:disabled{opacity:.6}
+.asChoice i{height:12px;width:26px;border-radius:4px}
+.asConsole input{min-width:0;accent-color:#90ddee}
+.asConsole input[type=range]{flex:1}
+.asStats{border-top:1px solid #ffffff30;padding:14px 0 0;margin-top:17px;font-variant-numeric:tabular-nums}
+.asStats b{display:block;margin-top:6px;font-size:16px}
+.asStats small{font-size:10px}
+.asLab p{color:#b2c4ce;font-size:14px;line-height:1.44}
+.asLab .asGo{width:100%;background:#ffd3a8;color:#181f25;font-weight:bold;padding:14px}
+.asReset{margin-top:8px;width:100%}
+@media(max-width:860px){.asConsole{padding:12px;width:44vw}.asLab button{padding:9px}.asChoice span{font-size:12px}.asTop{padding:12px 3vw}.asLab h2{font-size:20px}.asConsole{margin-top:54px;max-height:calc(100dvh - 84px)}}
+@media(orientation:portrait),(max-width:540px){.asView{width:100%;top:0;height:50%}.asConsole{width:94%;margin:0 auto 1.5dvh;align-self:end;max-height:50dvh}.asLab{background:linear-gradient(#080f14,#293440)}.asTop{background:linear-gradient(#06101af0,transparent)}}

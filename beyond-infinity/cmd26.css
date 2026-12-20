@@ -1,0 +1,50 @@
+#root .cmd.cmd{--a:#a8caff;--t:#92f5ea;--bright:#8bdfff;--rule:1px solid #b2c7ff35;--pane:#09112aea}
+#root .cmd.cmdPlan{background:linear-gradient(125deg,#050918ad,#0408227a)}
+#root .cmd.cmdPlan section{
+ background:radial-gradient(ellipse at top left,#15395a90,transparent 40%),radial-gradient(ellipse at top right,#513fa062,transparent 53%),#090e20fa;
+ box-shadow:0 22px 70px #0007,inset 0 1px #ffffff1c;border-radius:23px;scrollbar-width:thin;scrollbar-color:#475481 transparent
+}
+#root .cmdPlan .planHead h2{font-size:clamp(25px,4vw,34px);letter-spacing:-.05em}
+.cmdPlan .cmdPath{display:flex;align-items:center;gap:8px;margin:2px 0 11px}
+#root .cmdPlan .cmdPath svg{flex:1;min-width:0;height:36px;overflow:visible}
+.cmdPath i{height:36px;width:36px;transform:translateY(8px);border-radius:50%;background:radial-gradient(circle at 24% 26%,transparent 8%,#111a4670 48%,#050a1df2 80%),url('/fieldviews/Orbit.jpg') center/cover;box-shadow:inset 1px 1px 3px #b8eaff,0 0 15px #59b2ff4f}
+.cmdPath i:first-child{background:radial-gradient(circle at 25% 20%,#ffffff88,#4078b98f 44%,#050a1df2 81%),url('/maps/earth_clouds.jpg') center/cover}
+.cmdPath i:last-child{background:radial-gradient(circle at 22% 16%,#ffb67744,#47150666 50%,#08091cf2 85%),url('/maps/mars.jpg') center/cover;box-shadow:inset 1px 1px 3px #ffd9be,0 0 16px #ff8a5650}
+#root .cmdPlan .planStart button:first-child,#root .cmd .cmdActions button.cmdPrimary,#root .cmd .cmdDialog button.cmdPrimary{
+ color:#0c1632;font-weight:700;background:linear-gradient(112deg,#95f0fa,#bbbdff 63%,#d4bbff);border:1px solid #dcefff9e;box-shadow:0 6px 21px #6d6dff29;border-radius:14px;gap:10px
+}
+#root .cmdPlan button{border-radius:12px}
+#root .cmdPlan .stageList button{background:#121c36b3;border-color:#a0acfc2e;padding:10px 12px;transition:background .2s,border-color .2s}
+.cmdPlan .stageList button i{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#80bbff14;color:#91e5ff}
+.cmdPlan .stageList button:nth-child(n+5) i{color:#cfbafa;background:#b689ff18}
+.cmdPlan .stageList button:nth-child(n+8) i{color:#ffbe9e;background:#ff9a531a}
+.cmdPlan .stageList button>svg{color:#99b4e5;flex-shrink:0}
+#root .cmdPlan .stageList button:is([aria-current],:hover,:focus-visible){background:#24345e;border-color:#98c5ffb0}
+#root .cmdPlan .stageList button[aria-current] small{color:#92fff3}
+#root .cmd :is(.cmdCard,.cmdStats,.cmdTrim,.cmdMap,.cmdDialog,.radioCall){
+ background:linear-gradient(132deg,#0c1930ed,#14152be8);border:var(--rule);box-shadow:inset 0 1px #e0ecff0c,0 8px 22px #0206192e
+}
+#root .cmd .cmdDialog{background:#0b1226f7}
+#root .cmd .cmdTools button,#root .cmd .cmdActions button:not(.cmdPrimary),#root .cmd .cmdDialog button:not(.cmdPrimary){background:#121c36e6;border:var(--rule);border-radius:14px}
+#root .cmd .cmdActions button.guided{color:var(--t);border-color:#83fff85c}
+#root .cmd .cmdBurn i{background:linear-gradient(90deg,#255973,#52509f)}
+#root .cmd .cmdTicks i{background:linear-gradient(90deg,#89eaf9,#b0aaff)}
+#root .cmd .cmdTicks div{border-radius:2px;overflow:hidden}
+.cmd .cmdMeter{height:4px;background:#a8b5ff25;border-radius:6px;margin-top:6px;overflow:hidden}
+.cmd .cmdMeter i{display:block;height:100%;transform-origin:left center;background:linear-gradient(90deg,#8c9fff,#82ede8)}
+.cmd .cmdMeter[data-low=true] i{background:#ff9369}
+#root .cmd .cmdCard[hidden]{display:none}
+#root .cmd .cmdCount{font:700 clamp(42px,6vw,80px) var(--type);border-radius:50%;width:1.65em;aspect-ratio:1;display:grid;place-items:center;background:#0b1226de;border:1px solid #93d9ff72;box-shadow:0 0 40px #8480ff57}
+@media(prefers-reduced-motion:no-preference){
+ .cmd .cmdMeter i{transition:transform .14s linear}
+ .cmd .cmdTicks i,.cmd .cmdBurn i{transition:width .11s linear}
+ .cmd .cmdCard,.cmdPlan section{animation:cmdAppear .3s ease-out}
+ @keyframes cmdAppear{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+}
+@media(max-width:780px){
+ #root .cmd .cmdTools button{padding:6px;min-height:34px;border-radius:10px}
+ .cmd .cmdMeter{height:3px;margin-top:3px}
+ #root .cmdPlan .planStart button:first-child{font-size:12px;padding:10px;gap:5px}
+}
+@media(max-width:370px){.cmdTop strong{font-size:10px}.cmd .cmdTools{gap:2px}.cmd .cmdTop{gap:2px}.cmdPlan .planHead{gap:4px}}
+@media(max-height:500px){.cmd .cmdPath{display:none}}

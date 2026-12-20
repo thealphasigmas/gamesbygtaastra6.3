@@ -1,0 +1,86 @@
+@font-face{font-family:Inter;src:url(/inter/Inter_400Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(/inter/Inter_700Bold.ttf);font-weight:700;font-display:swap}
+body{--app:#09090b;--window:#0f0f12;--card:#141417;--raised:#1c1c20;--edge:#ffffff17;--signal:#2563eb;--bright:#3b82f6;--muted:#a4a6b1;--type:Inter,system-ui,sans-serif}
+:is(header,footer,.deck,.missionList,.back,.intro,.rtLab,.asLab,.saveStatus){font-family:var(--type);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"cv11" 1;--c:#91baff;--glass:#101013eb}
+:is(header,footer,.deck,.missionList,.back,.rtLab,.asLab) button{transition:background-color .16s cubic-bezier(.2,.8,.2,1),border-color .16s cubic-bezier(.2,.8,.2,1),color .16s cubic-bezier(.2,.8,.2,1)}
+button:focus-visible,input:focus-visible{outline:2px solid #78acff;outline-offset:3px}
+header .logo{font-size:15px;letter-spacing:3px}
+header .logo small{letter-spacing:4.7px;color:#c2c2ca}
+header nav,header .tools,footer .transport,body aside,.back article,footer .rail,.saveStatus{background:#101013de;border:1px solid #ffffff20;backdrop-filter:blur(22px);box-shadow:0 8px 30px #0002,inset 0 1px #ffffff06}
+header nav,header .tools{padding:5px;border-radius:20px;gap:2px}
+header nav button{border-radius:15px;font-size:14px;padding:12px 17px;color:#bcbcc5;gap:8px;z-index:1}
+header nav button.active{color:white}
+header nav button.active:after{display:none}
+.navSlide{position:absolute;top:5px;bottom:5px;background:#28282e;border:1px solid #ffffff20;border-radius:15px;transform-origin:left;pointer-events:none;box-shadow:0 2px 6px #0003}
+header nav button.active svg,.deck .deckGrid button[aria-pressed=true] svg{color:#75a8ff}
+header .tools .icon{border-radius:14px}
+.deck .deckCopy{animation:none}
+.deck .deckOver{color:#e3e6ef;font-size:10px;letter-spacing:.16em}
+.deck .deckOver i{width:7px;height:7px;border-radius:50%;background:var(--bright);box-shadow:0 0 0 5px #2563eb35}
+.deck .deckCopy h1,.intro h1,.back article h2,.missionList h2{font-weight:700;letter-spacing:-.035em}
+.deck .deckCopy p{color:#c2c2cb}
+.deck .deckGo button,.deck .deckGo .newButton,.deck .deckBar button{border:1px solid #ffffff29;background:#141417db;color:#f4f4f5;border-radius:14px}
+.deck .deckGo button:first-child{background:#f4f4f5;color:#131317;border-color:transparent}
+.deck .deckGo button:hover,.deck .deckBar button:hover{background:var(--raised);color:white;border-color:#ffffff62}
+.deck .deckGo button:first-child:hover{background:white;color:#111}
+.deck .deckBar button.heavyLink{background:var(--signal);border-color:#ffffff20;color:white;border-radius:99px;padding:8px 14px;letter-spacing:0;font:700 12px var(--type);margin-left:9px}
+.deck .deckBar button.heavyLink:hover{background:#1d4ed8}
+.deck .deckBar{letter-spacing:.12em}
+.deck .deckGrid{display:flex;gap:6px;background:#0f0f12db;backdrop-filter:blur(24px);border:1px solid #ffffff20;padding:8px;border-radius:24px;scroll-snap-type:x proximity}
+.deck .deckGrid button{flex:0 0 max(146px,calc((100% - 36px)/7));background:#ffffff05;border:1px solid transparent;border-radius:16px;height:clamp(74px,10vh,106px);color:#bfc0ca;font-size:13px;scroll-snap-align:start;scroll-margin:8px}
+.deck .deckGrid button:hover{color:#fff;background:#ffffff10}
+.deck .deckGrid button[aria-pressed=true]{background:#2563eb24;color:white;border:1px solid #3b82f68c}
+.deck .deckCopy .resumeRun{color:#c4c6d0}
+.missionList{background:#09090bba;backdrop-filter:blur(24px);padding:16px}
+.missionList section{position:relative;inset:auto;margin:auto;transform:none;width:min(100%,800px);padding:24px;border-radius:28px;background:var(--window);border:1px solid var(--edge)}
+.missionList section>button{background:var(--raised);border:1px solid var(--edge)}
+.missionList section small{color:#aaabb6;font:700 10px var(--type);letter-spacing:.1em}
+.missionList section>div button,.missionList section>div button:first-child{background:var(--card);border-radius:17px;border-color:var(--edge);gap:8px;padding:18px;justify-content:flex-start}
+.missionList section>div button[data-mission="assembly"]{background:#14203c;border-color:#326de1}
+.missionList section>div button:hover{background:var(--raised);border-color:#629cff;color:white}
+.missionList section>div button small{display:flex;width:100%;align-items:center;gap:10px;margin-bottom:7px}
+.missionList section>div button small svg:first-child{color:#81acff}
+.missionList section>div button small svg:last-child{margin-left:auto}
+.missionList section>div button span{color:#adadb7;font:13px/1.45 var(--type)}
+.missionList section>div button b{letter-spacing:-.025em}
+.back article{background:var(--window);border-radius:24px}
+.back article .row{padding:14px 10px;border-color:var(--edge);border-radius:10px}
+.back article input{background:var(--card);border:1px solid #ffffff26;border-radius:12px;padding:12px;color:white}
+.back article .quality{background:var(--card);border-radius:14px;padding:5px;flex-wrap:wrap}
+.back article .quality button{border:none}
+.back article .quality .active,footer .transport .active{background:var(--signal);color:white}
+footer .rail{border-radius:23px}
+footer .rail button.selected{border-color:#3b82f680;background:#2563eb26;box-shadow:none;color:#f4f4f5}
+footer .control input{accent-color:var(--bright)}
+body .saveStatus{background:var(--window);color:#fff}
+@media(min-width:740px){.deck .deckCopy{top:43%}.deck .deckRail{bottom:4%}}
+@media(max-width:1150px){header nav button{padding:11px 10px;font-size:13px}header .tools .icon{width:32px;height:33px}}
+@media(min-width:740px) and (max-width:900px){header nav{left:44%}}
+@media(max-width:739px){
+header nav button{padding:9px 10px;font-size:12px}
+header .tools{background:transparent;border:0;box-shadow:none;padding:0}
+.deck .deckGrid button{flex-basis:125px;height:65px;font-size:12px;padding:10px}
+.deck .deckCopy{bottom:calc(4vh + 165px)}
+.deck .deckBar>span{display:none}.deck .deckBar button.heavyLink{margin:0}
+.deck .deckGo{gap:6px}.deck .deckGo button{font-size:12px;padding:11px 12px}
+.deck .deckCopy h1 br{display:none}.deck .deckCopy h1{line-height:1.05}
+.missionList section{padding:16px}.missionList section>div button,.missionList section>div button:first-child{padding:13px;gap:5px}
+}
+@media(max-height:670px){.deck .deckGrid button{height:58px;padding:8px}.deck .deckCopy p{display:none}}
+@media(max-height:490px){.deck .deckCopy{top:32%;bottom:auto}.deck .deckGrid button{height:37px}.deck .deckCopy h1{font-size:28px}.deck .deckGo button{padding:7px 9px}.deck .deckRail{bottom:2%}.deck .deckBar{display:flex;margin:0 0 3px}.deck .deckBar button.heavyLink{padding:4px 10px}.deck .checkpoints{display:none}}
+@media(prefers-reduced-motion:reduce){:is(header,footer,.deck,.intro,.missionList,.back,.rtLab,.asLab) *{transition:none!important;animation:none!important;scroll-behavior:auto!important}.intro{animation:none}}
+body .deck .deckCopy .deckGo button{border-radius:14px}
+body .deck .deckCopy .deckGo button:first-child{background:#f4f4f5;color:var(--card)}
+body .deck .deckRail .deckGrid button[aria-pressed=true]{background:#2563eb24;border-color:#3b82f68c}
+body .deck .deckRail .deckGrid button[aria-pressed=true] svg{color:#83aeff}
+body .deck .deckRail .deckGrid button:first-child{margin-left:0}
+@media(max-width:365px){header nav button{font-size:11px;padding:8px}.deck .deckBar{gap:4px}.deck .deckBar small{margin:0 3px 0 auto}.deck .deckCopy .deckGo button{font-size:11px;padding:10px}.deck .deckBar button.heavyLink{font-size:11px;padding:8px}}
+.missionList{align-items:start;grid-template-columns:minmax(0,1fr);overflow-y:auto;overscroll-behavior:contain}
+.missionList section{box-sizing:border-box;min-width:0}
+.missionList button[data-mission]{position:relative;inset:auto;min-width:0;touch-action:pan-y}
+.renderModes label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;font-size:14px}
+.renderModes select{pointer-events:auto;padding:9px;color:white;background:#202734;border:1px solid #ffffff30;border-radius:9px;font:inherit}
+.renderModes p{font-size:13px;line-height:1.45}
+.wild .fieldPane .quality{display:flex;flex-wrap:wrap;gap:4px}
+.wild .fieldPane .quality button{padding:7px;font-size:12px}
+.wild .fieldPane .quality button.active{background:#305e9d}

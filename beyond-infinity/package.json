@@ -1,0 +1,13 @@
+{
+  "scripts": {
+    "build": "vite build --outDir dist/client && node worker/build.mjs",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "0.180.0",
+    "lucide-react": "0.468.0",
+    "vite": "^7.0.0"
+  }
+}

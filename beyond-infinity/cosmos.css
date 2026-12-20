@@ -1,0 +1,28 @@
+.observatory{position:fixed;inset:0;pointer-events:none;background:linear-gradient(0deg,#01030bd9,transparent 20%);font-size:13px;color:#f4faff}
+.observatory button{pointer-events:auto;color:#ccd8e5;min-height:40px;padding:0 14px;border-radius:12px}
+.observatory button:hover{color:#fff;background:#ffffff21}
+.observatory button[aria-pressed=true]{background:#9ddcff1a;color:#9ee5ff}
+.obs-head,.obs-toolbar,.obs-selector,.obs-toolbar>div{display:flex;align-items:center;gap:6px}
+.obs-head{position:absolute;top:4%;left:4%;gap:23px}
+.obs-head span{font-size:11px;letter-spacing:2.3px;color:#a4c1d7;text-transform:uppercase}
+.obs-head button,.obs-camera,.obs-selector,.obs-toolbar>button,.obs-toolbar>div{background:rgba(10,17,27,.77);border:1px solid #accce433;border-radius:14px;backdrop-filter:blur(15px)}
+.obs-copy{position:absolute;top:13%;left:4%;max-width:min(335px,34%);text-shadow:0 1px 8px #000}
+.obs-copy h2{font-size:clamp(32px,3.5vw,62px);font-weight:500;letter-spacing:-.055em;margin:0}
+.obs-copy p{color:#b7c7d7;font-size:14px;line-height:1.5;margin:9px 0}
+.obs-camera{position:absolute;right:4%;top:50%;transform:translateY(-50%)}
+.obs-bottom{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);max-width:94vw;width:835px}
+.obs-toolbar{margin-bottom:12px;justify-content:space-between;color:#a8b9cc}
+.obs-toolbar>div{gap:0}
+.obs-selector{padding:5px}
+.obs-selector button{flex:auto;min-height:50px;white-space:nowrap}
+@media(max-width:800px){
+.obs-selector button{white-space:normal;padding:6px 3px;flex-direction:column;font-size:11px;flex:1;gap:5px;min-height:65px}
+.obs-copy{max-width:83%;top:calc(4% + 54px)}
+.obs-copy p{font-size:12px}
+.obs-head{gap:12px}.obs-head span{font-size:9px;letter-spacing:1.5px}
+.obs-camera button{padding:0 9px}
+.obs-toolbar span{display:none}
+.obs-toolbar button{font-size:12px;padding:0 10px}
+.obs-bottom{bottom:2%}
+}
+@media(max-height:590px){.obs-copy p,.obs-toolbar span{display:none}.obs-copy{top:20%}.obs-copy h2{font-size:26px}.obs-selector button{min-height:35px}.obs-toolbar{margin-bottom:6px}.obs-bottom{bottom:2%}}

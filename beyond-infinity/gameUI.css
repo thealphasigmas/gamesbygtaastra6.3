@@ -1,0 +1,97 @@
+/* Flight and surface interfaces share the site's neutral tokens. Keep geometry
+   and pointer capture local to each simulator, including the thumb sticks. */
+#root :is(.wild,.cmd,.survive,.evaScreen,.evaHUD,.p5,.pilot,.flyHUD,.fr,.rotorHud,.flightTrial,.cosmicLab,.depthLab,.dockHud,.observatory,.wx,.flight,.tcRig,.pairMask,.asLab){
+ --glass:#101013ed;--line:1px solid #ffffff24;--rule:var(--line);--pane:#101013e8;
+ --accent:#a0c2ff;--tint:#a0c2ff;--a:#a0c2ff;--c:#a0c2ff;
+ font-family:var(--type);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"cv11" 1;color:#f4f4f5
+}
+#root :is(.wild,.cmd,.survive,.evaScreen,.evaHUD,.p5,.pilot,.flyHUD,.fr,.rotorHud,.flightTrial,.cosmicLab,.depthLab,.dockHud,.observatory,.wx,.flight,.tcRig,.pairMask,.asLab) :is(button,input,select){
+ font-family:var(--type);font-variant-numeric:tabular-nums;accent-color:var(--bright);-webkit-tap-highlight-color:transparent
+}
+#root :is(.wild,.cmd,.survive,.evaScreen,.evaHUD,.p5,.pilot,.flyHUD,.fr,.rotorHud,.flightTrial,.cosmicLab,.depthLab,.dockHud,.observatory,.wx,.flight,.pairMask) :is(h1,h2,h3){font-family:var(--type);letter-spacing:-.03em;font-weight:700}
+#root :is(.fieldPane,.pairCard,.cmdDialog,.rsCurtain>div,.evaBrief,.evaEnd,.frModal>div,.p5result,.rtFinish,.dockEnd,.cxModal>div,.forecast,.asConsole){
+ background:#101013f5;color:#f4f4f5;border:1px solid #ffffff20;border-radius:24px;
+ box-shadow:0 12px 42px #0005,inset 0 1px #ffffff08;scrollbar-color:#424248 transparent;scrollbar-width:thin
+}
+#root :is(.cmdMap,.cmdCard,.cmdStats,.cmdTrim,.readouts,.wildLeft,.peakInfo,.pairInfo,.pairDock,.trialStats,.trialRail,.trialDock,.survey,.pilot .instruments,.dockRead,.evaRead,.evaTask,.evaStatus,.evaActions,.p5read,.p5pick,.p5thrust,.rsTask,.rsStats,.rsTune,.frStats,.frTask,.rtFlight,.rtMeters,.rtGoal,.flyStats,.flyMission,.flyMenu,.obs-selector,.depthPanel,.depthRead,.cxJob,.cxRead,.chapter,.flight .data,.wxToggle){
+ background:#101013dc;color:#f4f4f5;border:1px solid #ffffff20;border-radius:18px;
+ box-shadow:inset 0 1px #ffffff0b,0 4px 18px #0002;font-variant-numeric:tabular-nums;text-shadow:none
+}
+#root :is(.wildBar,.fieldPane,.fieldActions,.interact,.cmdTools,.cmdDialog,.cmdOrders,.cmdActions,.pairTools,.pairCard,.pairDock,.rsActions,.rsTools,.rsTune,.rsCurtain,.evaActions,.evaSelect,.evaBrief,.evaEnd,.evaNav,.flyBtns,.flyMenu,.frChoices,.frTools,.frModal,.rtTools,.rtBottom,.p5top,.p5pick,.p5keys,.trialBar,.trialRail,.trialDock,.depthPanel,.depthTop,.cxBands,.cxBar,.cxDock,.cxModal,.obs-toolbar,.obs-selector,.wx,.dashboard,.driveButtons,.dockHud,.tcRig,.chapterActions,.asChoice) button:not(.miniMap,.tcFold,.fieldPrimary,.cmdPrimary,.flightPick,.boardPick,.cxGo,.evaMain,.frPrimary,.trialGold,.p5go,.obs-camera,.rtLift){
+ background:#1c1c20e8;border:1px solid #ffffff21;border-radius:12px;color:#efeff4;font-weight:400;box-shadow:inset 0 1px #ffffff06;transition:background-color .14s cubic-bezier(.2,.8,.2,1),color .14s cubic-bezier(.2,.8,.2,1)
+}
+#root :is(.wild,.cmd,.survive,.evaScreen,.evaHUD,.p5,.pilot,.flyHUD,.fr,.rotorHud,.flightTrial,.cosmicLab,.depthLab,.dockHud,.observatory,.wx,.tcRig,.asLab,.pairMask) button:is([aria-pressed=true],.chosen,.pressed,.lit,.held,.on,.active,[data-held]):enabled{
+ background:#1d3053;color:#d4e5ff;border-color:#649bff;box-shadow:inset 0 1px #ffffff0d
+}
+#root :is(.wild,.cmd,.pilot,.evaHUD,.evaScreen,.p5,.flyHUD,.fr,.rotorHud,.flightTrial,.cosmicLab,.depthLab,.asLab,.pairMask,.flight) button:is(.fieldPrimary,.cmdPrimary,.surveyAction,.evaMain,.evaAction,.frPrimary,.rtLift,.trialGold,.cxGo,.p5go,.asGo,.rescueStart,.startFlight,.driveLaunch){
+ background:var(--signal);color:#fff;border:1px solid #ffffff1f;border-radius:12px;font-weight:700;box-shadow:inset 0 1px #ffffff20
+}
+#root :is(.wild,.cmd,.pilot,.evaHUD,.evaScreen,.p5,.flyHUD,.fr,.rotorHud,.flightTrial,.cosmicLab,.depthLab,.asLab,.survive,.wx,.dockHud,.observatory,.pairMask) button:disabled{opacity:.52;cursor:default}
+@media(hover:hover){
+ #root :is(.wild,.cmd,.pilot,.evaHUD,.evaScreen,.p5,.flyHUD,.fr,.rotorHud,.flightTrial,.cosmicLab,.depthLab,.asLab,.survive,.wx,.dockHud,.observatory,.pairMask) button:enabled:hover{border-color:#a2b8df;filter:brightness(1.14)}
+}
+#root :is(.fieldPane,.cmdCard,.cmdDialog,.survey,.evaBrief,.evaEnd,.p5result,.rsCurtain,.cxJob,.frTask,.rtGoal,.dockEnd,.depthPanel,.pairCard,.asConsole) p{color:#c2c3cc}
+#root :is(.surveyFold,.surveyStatus,.surveyRadio,.driveTitle .kicker,.fieldHead small,.fieldPane h3,.cmdHint,.rtMission small,.rsTitle small,.frName small,.flyHead small,.evaName small,.obs-copy small,.cxJob small,.obs-head small,.depthPanel small,.p5top small,.trialRail small,.pairCard small){
+ color:#a4c5ff;font-family:var(--type);font-weight:700;letter-spacing:.09em
+}
+#root :is(.fieldTabs,.opsTabs,.cxBands,.tankOptions,.evaSelect){padding:5px;gap:5px;background:var(--card);border:1px solid #ffffff12;border-radius:17px}
+#root :is(.fieldTabs,.opsTabs,.cxBands,.evaSelect) button:not([aria-pressed=true]){background:transparent;border-color:transparent;color:#c3c4cb}
+#root :is(.fieldPane,.pairCard,.forecast) :is(input[type=text],input[type=number],select,.pairCode){background:#16161b;color:#f4f4f5;border:1px solid #ffffff24;border-radius:10px}
+#root .fieldPane .geoRow{background:#18181d;border-radius:12px}
+#root .fieldPane .fieldHead button{background:#ffffff0b;border-radius:50px}
+#root :is(.opsStats,.opsOrder,.opsWind,.opsAllocation,.opsRoster,.opsSlate,.areaCard,.bioStrip,.asStats,.pairCode){background-color:#18181c;border-color:#ffffff19;border-radius:14px}
+#root :is(.toastField,.rsNotice,.evaNotice,.radioCall,.fieldCaption,.questStrip,.cmdCount,.saveStatus,.dockExit,.cameraBtn,.evaExit,.frExit,.returnHud,.restoreRescue){background:#101013e6;border-radius:20px;border:1px solid #ffffff20}
+#root .wild:not(.urgent){--air:#8acaed}
+#root .wild.urgent{--air:#ff976e}
+#root .wildLeft{padding:9px;border-radius:22px}
+#root .wild .miniMap{border:1px solid #ffffff30;border-radius:13px;box-shadow:none}
+#root .wild .airBar{border-radius:8px;background:#ffffff24;overflow:hidden}
+#root .wild .airBar i{width:100%;transform-origin:left}
+#root .wild .wildRoute{color:#d4e7ff}
+#root .wild .wildBar{gap:5px}
+#root .wild .readouts{border-radius:14px;font-size:12px}
+#root .wild .interact kbd{background:#ffffff12;color:white;border-color:#ffffff2b}
+#root .wild .loadOxygen{margin:12px 0;background:#09090b}
+#root .wild .loadOxygen button{min-width:0;padding:12px 2px;gap:5px}
+#root .wild .loadOxygen small{font:12px var(--type);color:#c4c9d3}
+.cylinders{display:flex;align-items:center;justify-content:center;gap:3px;height:28px}
+.cylinders i{width:10px;height:21px;background:#888b95;position:relative;border-radius:4px 4px 2px 2px}
+.cylinders i:before,.cylinders i:after{content:'';position:absolute;left:2px;right:2px;top:-3px;height:2px;background:inherit;border-radius:2px}
+.cylinders i:after{background:#1a1a20;top:5px;left:0;right:0}
+[aria-pressed=true] .cylinders i{background:#84b6ff}
+#root .supplyShade .garageGrid button{flex-direction:row;justify-content:flex-start;padding:10px;gap:8px;font-size:13px}
+#root .wild .garageGrid .motorIcon{color:#91bbff}
+#root .wild .garageGrid small{color:#bbbfc9}
+#root .wild .garageGrid{margin-bottom:14px}
+#root .wild .fieldPane{scrollbar-gutter:stable}
+#root .toggles label{background:var(--card);padding:7px;border:1px solid var(--edge);border-radius:11px}
+#root :is(.toggles,.solarCycle) input[type=checkbox]{appearance:none;border:1px solid #ffffff14;border-radius:32px;width:31px;height:18px;background:#34343c;flex:none;position:relative;cursor:pointer}
+#root :is(.toggles,.solarCycle) input:checked{background:var(--signal)}
+#root :is(.toggles,.solarCycle) input:before{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:white;transition:transform .24s cubic-bezier(.25,1.34,.45,1)}
+#root :is(.toggles,.solarCycle) input:checked:before{transform:translateX(13px)}
+#root .survey .surveyTitle{font-weight:700}
+#root .pilot .survey progress{accent-color:var(--bright)}
+#root .pilot .driveStats b{font-weight:700;font-variant-numeric:tabular-nums}
+#root .pilot .driveButtons button,#root .pilot .switches button{border-radius:24px}
+#root .pilot .pad button{background:#101013d9;border-radius:50%}
+#root .tcRig .tcStick{background:radial-gradient(#101014aa,#1c1c20b0);border:1px solid #ffffff50;box-shadow:0 0 0 5px #14141738,inset 0 1px #ffffff14}
+#root .tcRig .tcStick i{background:#f4f4f5bf;border-color:#fffc;box-shadow:0 3px 8px #0005}
+#root .tcRig .tcStick[data-held] i{background:#8dbaff}
+#root .cmd .cmdTicks i{background:var(--bright)}
+#root .cmd .cmdDialog button.cmdPrimary{color:white}
+#root .cmd .cmdCard small,#root .cmd .cmdStats small{letter-spacing:.08em}
+#root .cmd .cmdCard h2{line-height:1.14}
+#root .pairCard .pairCode{letter-spacing:.14em;font-variant-numeric:tabular-nums}
+#root .pairCard input{border-color:#ffffff29;background:var(--card);color:white}
+#root .depthPanel,#root .cxJob,#root .frTask,#root .rsTask{border-radius:20px}
+@media(max-width:740px),(max-height:600px){
+ #root .wildLeft{padding:6px;border-radius:17px}
+ #root .wild .miniMap{border-radius:11px}
+ #root .wild .loadOxygen button{padding:8px 0;font-size:12px}
+ #root .wild .supplyShade .fieldPane{padding:14px;max-height:88dvh}
+ #root .supplyShade .garageGrid button{font-size:12px;padding:7px}
+ #root .wild .supplyShade .fieldPane p{margin:8px 0;font-size:13px}
+ #root .wild .supplyShade .fieldPane h2{font-size:24px;margin-bottom:6px}
+ #root .toggles label{padding:5px;gap:4px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#root :is(.toggles,.solarCycle) input:before{transition:none}}
