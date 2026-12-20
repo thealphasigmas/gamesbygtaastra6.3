@@ -1,0 +1,34 @@
+{
+  "watch": {
+    "brand": "Unsplash",
+    "url": "https://images.unsplash.com/photo-1524592094714-0f0654e20314"
+  },
+  "ring": {
+    "brand": "Unsplash",
+    "url": "https://images.unsplash.com/photo-1605100804763-247f67b3557e"
+  },
+  "desk": {
+    "brand": "Unsplash",
+    "url": "https://images.unsplash.com/photo-1598550476439-6847785fcea6"
+  },
+  "keyboard": {
+    "brand": "Unsplash",
+    "url": "https://images.unsplash.com/photo-1595225476474-87563907a212"
+  },
+  "sofa": {
+    "brand": "Unsplash",
+    "url": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc"
+  },
+  "kitchen": {
+    "brand": "Unsplash",
+    "url": "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1"
+  },
+  "case": {
+    "brand": "Unsplash",
+    "url": "https://images.unsplash.com/photo-1603313011101-320f26a4f6f6"
+  },
+  "shoe": {
+    "brand": "Unsplash",
+    "url": "https://images.unsplash.com/photo-1549298916-b41d501d3772"
+  }
+}
