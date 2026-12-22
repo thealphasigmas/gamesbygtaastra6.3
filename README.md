@@ -14,6 +14,16 @@
 | 🚜 **MITTI: Village Works V5** | [Operate ↗](https://thealphasigmas.github.io/gamesbygtaastra6.3/mitti/) · [Source](./mitti/) | Dig, swing and dump a bucket load, then switch tools for a demolition job. |
 | 🪐 **Beyond Infinity** | [Explore ↗](https://thealphasigmas.github.io/gamesbygtaastra6.3/beyond-infinity/) · [Source](./beyond-infinity/) | Scrub mission stages, orbit bodies and try a Mars rover expedition or lunar EVA. |
 
+## See the projects in action
+
+Screenshots from the published browser builds. Select an image to open the demo.
+
+<table>
+<tr><td width="50%" valign="top"><a href="https://thealphasigmas.github.io/gamesbygtaastra6.3/extreme-descent/"><img src="readme-media/extreme-descent-v6.webp" alt="V6 start screen showing the Fortuner and driving modes" width="100%"><br><strong>Extreme Descent V6</strong></a></td><td width="50%" valign="top"><a href="https://thealphasigmas.github.io/gamesbygtaastra6.3/atelier/"><img src="readme-media/atelier-watch.webp" alt="Watch customizer with dial and strap settings" width="100%"><br><strong>ATELIER 3D</strong></a></td></tr>
+<tr><td width="50%" valign="top"><a href="https://thealphasigmas.github.io/gamesbygtaastra6.3/mumbai-local/"><img src="readme-media/mumbai-local.webp" alt="Panvel platform beside the AC local with boarding and driving controls" width="100%"><br><strong>Mumbai Local · City Ride</strong></a></td><td width="50%" valign="top"><a href="https://thealphasigmas.github.io/gamesbygtaastra6.3/mitti/"><img src="readme-media/mitti.webp" alt="Backhoe with the breaker tool beside a brick workshop" width="100%"><br><strong>MITTI · Village Works</strong></a></td></tr>
+<tr><td width="50%" valign="top"><a href="https://thealphasigmas.github.io/gamesbygtaastra6.3/beyond-infinity/?safe=1"><img src="readme-media/beyond-infinity.webp" alt="Earth in Explore mode with the solar-system selector" width="100%"><br><strong>Beyond Infinity</strong></a></td><td></td></tr>
+</table>
+
 ## What to try
 
 <details open>
