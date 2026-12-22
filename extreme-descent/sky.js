@@ -1,12 +1,13 @@
+import {detail} from './finishes.js'
 import * as T from 'three';
 
 const V=T.Vector3, rand=Math.random, clamp=T.MathUtils.clamp;
 // Coastal humidity, sunlit dust and glacial haze. Distances here only
 // affect scenic depth. Dense weather remains the explicit player setting.
 const airTint=[0xc3d7e6,0xf4d5b0,0xdaecff,0xc4d7cb,0xc2d2e1,0xeeb984,0xacc0b4].map(c=>new T.Color(c));
-const haze=[.00062,.00085,.00079,.00112,.00067,.00082,.00091];
+const haze=[.00102,.00114,.00132,.00164,.00112,.00127,.00146];
 const profiles={
- Day:{direction:[-.58,.71,.52],sun:0xffeed4,power:3.26,sky:0xc0dbff,fog:0xd0e3f5,fill:1.37,ground:0xd7baa8},
+ Day:{direction:[.68,.88,-.49],sun:0xfff2de,power:2.97,sky:0xc0dbff,fog:0xd0e3f5,fill:1.54,ground:0xc2af9b},
  Sunset:{direction:[-.32,.23,-1],sun:0xffb05c,power:3.75,sky:0xbbbcef,fog:0xffc6a5,fill:1.05,ground:0xdf9782},
  Night:{direction:[.42,.47,.88],sun:0xaacaff,power:.53,sky:0xaec5ff,fog:0x293956,fill:.49,ground:0x7d8196}
 };
@@ -19,7 +20,7 @@ class SkyProbe{
   this.stage=new T.Scene();
   const options={type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,depthBuffer:false};
   this.sky=new T.CubeCamera(.1,5,new T.WebGLCubeRenderTarget(512,options));
-  this.probe=new T.CubeCamera(.1,5,new T.WebGLCubeRenderTarget(128,options));
+  this.probe=new T.CubeCamera(.1,5,new T.WebGLCubeRenderTarget(256,options));
   const n=new Uint8Array(256*256);
   let seed=235;
   for(let i=0;i<n.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;n[i]=seed>>>24}
@@ -83,12 +84,18 @@ class SkyProbe{
        float ridge=.016+.16*n(d.xz*6.)+.069*n(d.xz*65.)+.032*n(d.xz*245.);
        float level=1.-night*.9;
        if(d.y<ridge)air=vec3(.064,.081,.084)*(.35+1.6*n(d.xz*26.))*level;
+       if(d.y<ridge&&d.y>.002)air*=.26+.42*n(d.xz*112.);
+       if(d.y>ridge&&d.y<ridge+.049)air+=vec3(.54,.62,.71)*level;
        if(d.y<-.027)air=vec3(.116,.112,.113)*level;
        // Wide highlights and gaps break up the treeline along curved panels.
        if(abs(d.x)>.34&&d.y>.044&&d.y<.142)
          air+=level*vec3(.83,.91,.98)*smoothstep(.55,.8,n(d.xz*11.))*(1.-storm*.62);
        if(d.y<-.056)air+=vec3(.43,.38,.3)*level*max(0.,1.-abs(d.y+abs(d.x)*.38)*30.);
-       if(abs(d.y-.019)<.014&&abs(d.x)>.3)air=vec3(1.75,1.85,2.)*level;
+       // Large, diffused highlights follow the horizon, with breaks for the canopy.
+       float strip=smoothstep(.33,.75,abs(d.x))*(1.-smoothstep(.012,.079,abs(d.y-.17-.085*d.z)));
+       air+=level*vec3(.95,1.08,1.28)*strip*(.51+.49*n(d.xz*3.));
+       air+=level*vec3(.21,.235,.28)*exp(-abs(d.y+.18)*12.);
+       air=mix(air,vec3(.034,.042,.054)*level,.49*(1.-smoothstep(.05,.1,abs(d.y-.021))));
       }
       gl_FragColor=vec4(max(air,vec3(0.)),1.);
     }`
@@ -101,12 +108,23 @@ class SkyProbe{
   u.reflection.value=0; this.sky.update(this.renderer,this.stage);
   u.reflection.value=1; this.probe.update(this.renderer,this.stage);
   scene.background=this.sky.renderTarget.texture;scene.environment=this.probe.renderTarget.texture;
-  scene.environmentIntensity=time==='Night'?1.34:.81;
+  scene.environmentIntensity=time==='Night'?1.34:.71;
  }
 }
 
 function writeAttribute(count,components=3){
  return new T.BufferAttribute(new Float32Array(count*components),components).setUsage(T.DynamicDrawUsage);
+}
+function contactGradient(){
+ const c=document.createElement('canvas');c.width=c.height=96
+ const ctx=c.getContext('2d'),data=ctx.createImageData(96,96)
+ for(let i=0;i<96*96;i++){
+  const u=(i%96-47.5)/48,v=(Math.floor(i/96)-47.5)/48
+  const r=Math.pow(u**4+v**4,.25)
+  data.data.set([255,255,255,Math.round(255*(1-T.MathUtils.smoothstep(r,.27,.91)))],i*4)
+ }
+ ctx.putImageData(data,0,0)
+ return new T.CanvasTexture(c)
 }
 function gradient(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
@@ -121,13 +139,41 @@ function bufferMesh(scene,kind,material,count){
 
 // Vary wetness and frost by UV-space noise. Reflections sample the same
 // static lighting probe as the body panels, without an extra scene pass.
-function prepareRoad(material,sky) {
+function prepareRoad(material,sky,world) {
+ const key=world.roam?'basin':world.sector(0).index===2?'ice':'track'
+ const grain=material.grain=detail()
  const wet={value:0}, frost={value:0},gust={value:0};
  material.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{wet,frost,gust,roadNoise:sky.u.noiseTex,wetSky:{value:sky.probe.renderTarget.texture}});
-  shader.fragmentShader='uniform float wet, frost, gust; uniform sampler2D roadNoise; uniform samplerCube wetSky;\n'+shader.fragmentShader
+  Object.assign(shader.uniforms,{grain:{value:grain},wet,frost,gust,roadNoise:sky.u.noiseTex,wetSky:{value:sky.probe.renderTarget.texture}});
+  shader.vertexShader='varying vec3 roadPos;\n'+shader.vertexShader.replace('#include <project_vertex>','roadPos=position;\n#include <project_vertex>')
+  shader.fragmentShader='varying vec3 roadPos; uniform sampler2D grain; uniform float wet, frost, gust; uniform sampler2D roadNoise; uniform samplerCube wetSky;\n'+shader.fragmentShader
    .replace('#include <map_fragment>', `#include <map_fragment>
     vec2 rn=vMapUv*vec2(.055,.024);
+    vec2 groundP=roadPos.xz;
+    vec3 chip=texture2D(grain,groundP*.127).rgb;
+    float tar=texture2D(grain,groundP*vec2(.041,.013)).g;
+    float spread=texture2D(grain,groundP*.017).b;
+    float variation=.63+.149*chip.r+.182*chip.g+.31*tar+.15*spread;
+    float fines=texture2D(grain,groundP*.228).r;
+    variation+= (fines-.5)*.33*(1.-smoothstep(5.,20.,length(vViewPosition)));
+    float pore=(chip.g-.5)*.13*(1.-smoothstep(3.,21.,length(vViewPosition)));
+    variation+=pore;
+    diffuseColor.rgb*=variation;
+    ${key==='basin'?`
+     vec2 block=abs(mod(groundP-vec2(360.,-800.)+40.,80.)-40.);
+     float across=min(block.x,block.y);
+     if(abs(groundP.x-360.)<130.&&abs(groundP.y+800.)<218.){
+      float dust=smoothstep(5.,8.8,across+chip.g*1.24+tar-.7);
+      float wheels=abs(abs(across-3.88)-.89);
+      diffuseColor.rgb*=1.-.31*(1.-smoothstep(.1,.61,wheels))*(.45+tar);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.30,.19),dust*.57);
+      float joint=abs(fract((groundP.y+chip.g*.21+spread)*.083)-.5);
+      diffuseColor.rgb*=.73+.27*smoothstep(.0,.007,joint);
+     }
+    `:key==='ice'?`
+     float verge=smoothstep(.399,.51,abs(vMapUv.x-.5)+.083*(tar-.45)+.043*(chip.g-.43));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.63,.77,.91)*variation,verge*verge);
+    `:''}
     float amount=0.;
     if(wet+frost>.5){
       amount=.61*texture2D(roadNoise,rn).r+.27*texture2D(roadNoise,rn*4.2).r+.12*texture2D(roadNoise,rn*23.).r;
@@ -155,7 +201,7 @@ function prepareRoad(material,sky) {
     }
     #include <opaque_fragment>`);
  };
- material.customProgramCacheKey=()=>'RoadWeatherV2';
+ material.customProgramCacheKey=()=>'RoadDetail'+key;
  material.needsUpdate=true;
  return {wet,frost,gust};
 }
@@ -256,7 +302,7 @@ export class Atmosphere{
   this.lamp=new T.SpotLight(0xfff6db,0,103,.56,.55,1.47);
   scene.add(this.sun,this.fill,this.sun.target,this.lamp,this.lamp.target);
   this.gradient=gradient();
-  this.occlusion=quadStream(scene,5,this.gradient,true);
+  this.occlusion=quadStream(scene,5,contactGradient(),true);
   this.marks=quadStream(scene,maxMarks,treadTexture(),true);
   this.marks.renderOrder=0;
   this.streaks=bufferMesh(scene,T.LineSegments,new T.LineBasicMaterial({vertexColors:true,blending:T.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false}),sparkLimit*2);
@@ -293,10 +339,11 @@ export class Atmosphere{
   this.fill.color.set(p.sky);this.fill.groundColor.set(p.ground);this.fill.intensity=p.fill*(1.+.47*storm);
   this.renderer.shadowMap.enabled=this.sun.castShadow=quality!=='Low';
   const shadow=this.sun.shadow;
-  const size=quality==='Ultra'?2048:quality==='Medium'?512:1024;
+  const size=quality==='Ultra'?2048:quality==='Medium'?512:1536;
   if(shadow.map&&size!==shadow.mapSize.x){shadow.map.dispose();shadow.map=null}
   shadow.mapSize.set(size,size);
-  Object.assign(shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:.5,far:125});
+  const extent=this.extent=quality==='Ultra'?47:quality==='High'?36:22
+  Object.assign(shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:.5,far:160});
   shadow.camera.updateProjectionMatrix();
   shadow.bias=-.00014;shadow.normalBias=.024;shadow.intensity=.83;
   this.rain.visible=weather==='Rain';this.snow.visible=weather==='Snow';
@@ -370,18 +417,18 @@ export class Atmosphere{
   this.motion.copy(velocity);this.orientation=quaternion;
   const target=this.sun.target.position.copy(position);
   // Stabilise the shadow projection at sub-texel camera displacements.
-  const pitch=40/this.sun.shadow.mapSize.x;
+  const pitch=2*this.extent/this.sun.shadow.mapSize.x;
   for(const basis of [this.lightX,this.lightY]){
    const component=target.dot(basis);
    target.addScaledVector(basis,Math.round(component/pitch)*pitch-component);
   }
-  this.sun.position.copy(target).addScaledVector(this.dir,60);
+  this.sun.position.copy(target).addScaledVector(this.dir,78);
   const nose=car.model?.d??2.1;
   this.lamp.position.set(0,.81,-nose-.13).applyQuaternion(quaternion).add(position);
   this.lamp.target.position.set(0,-.81,-39).applyQuaternion(quaternion).add(position);
   this.lamp.intensity=car.lights?.emissiveIntensity>1?895:0;
   if(this.world!==world){
-   this.road=world.roadSurface?.material?.map&&prepareRoad(world.roadSurface.material,this.sky);this.region=-1;
+   this.road=world.roadSurface?.material?.map&&prepareRoad(world.roadSurface.material,this.sky,world);this.region=-1;
    this.world=world;this.markCount=0;this.marks.geometry.setDrawRange(0,0);
    this.lastPosition.set(1e6,0,0);
   }
@@ -467,13 +514,13 @@ export class Atmosphere{
    u.crossVectors(forward,n).normalize();
    v.crossVectors(n,u).normalize();
    const size=1+Math.max(0,gap)*.45;
-   u.multiplyScalar(size*(i?radius*1.05:track*.94));
-   v.multiplyScalar(size*(i?radius*1.46:wb*1.15));
-   writeQuad(this.occlusion,4*shadows++,x,h+.012,z,u,v,charcoal,(i?.83:.82)*clamp(1-gap*.92,0,1));
+   u.multiplyScalar(size*(i?radius*1.21:track*.91));
+   v.multiplyScalar(size*(i?radius*1.46:wb*1.07));
+   writeQuad(this.occlusion,4*shadows++,x,h+(world.roam?(Math.abs(x-360)<133&&Math.abs(z+800)<218?.041:.105):.012),z,u,v,charcoal,(i?.98:.93)*clamp(1-gap*.92,0,1));
    if(!last)continue;
    if(!moving||gap>.105||gap<-.24){last.valid=false;continue}
    if(!emit)continue;
-   const shoulder=Math.abs(x-world.center(-z))>world.width*.5-.32;
+   const shoulder=world.pass?false:Math.abs(x-world.center(-z))>world.width*.5-.32;
    const contact=world.surface?.(x,-z);
    const dirt=contact?contact.road===false||contact.name==='Quarry gravel':loose||shoulder||sector===5;
    const slide=clamp((slip-.17)*1.5,0,1);

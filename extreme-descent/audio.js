@@ -276,7 +276,7 @@ export class AudioEngine {
     set(this.whirl.level,electric ? .35*Math.sqrt(speed):boost*load*rev*.175,.14)
     set(this.whistle.frequency,(hybrid||electric?165+speed*1420:520+rev*1450)*s*tone,.096)
     set(this.turbine.gain,electric ? (.029+.044*load)*Math.sqrt(speed):hybrid ? .042*speed:.019*boost*load*rev)
-    const offRoad=p.world&&Math.abs(p.position.x-p.world.center(-p.position.z))>p.world.width*.5
+    const offRoad=p.world?.pass?false:p.world&&Math.abs(p.position.x-p.world.center(-p.position.z))>p.world.width*.5
     const q=p.quaternion
     const overturned=q && (q.x*q.x+q.z*q.z)>.38
     const scraping=overturned&&p.world&&p.position.y-p.world.ground(p.position.x,-p.position.z)<spec.height+.2

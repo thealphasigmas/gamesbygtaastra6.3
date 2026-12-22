@@ -26,14 +26,14 @@ function simulate(i,car=32,speed){
  }
  const t=w.stats
  console.log(w.name,car,Park.hud(w),'air',t.air.toFixed(2),'m',t.distance.toFixed(1),'flips',t.flips,'loops',t.loops,'finish',-round(p.position.z))
- if(i===8)assert(t.bullseye);if(i===4)assert(t.clean>0)
+ if([10,12,13,14].includes(i))assert(Park.result(w).includes('Goal met'));if(i===8)assert(t.bullseye);if(i===4)assert(t.clean>0)
  if(speed===undefined&&i>=1&&i<=6&&car===32)assert(Park.result(w).includes('Goal met'))
  Park.reset(p,false);assert(p.position.z<0)
  p.reset();Park.reset(p);assert(!w.stats.score&&!p.loop)
  return t
 }
 const {round}=Math
-for(let i=0;i<9;i++)simulate(i)
+for(let i=0;i<15;i++)simulate(i)
 for(let car=33;car<38;car++)simulate(3,car)
 assert(!simulate(5,32,45).loops)
 assert(Park.setup(cfg).includes('Build Your Own'))
@@ -45,3 +45,9 @@ assert.equal(w.loops.length,2)
 assert.equal(w.loops[0].x,6)
 cmd('play:5');assert.equal(cfg.mode,7);assert.equal(cfg.challenge,5)
 console.log('Editor placement, local save/reload, custom road construction and challenge selection passed')
+
+for(const obj of [10,11,12]){
+ cmd('pick:0');cmd('obj:'+obj);cmd('save');cmd('reload');cmd('test')
+ const w=Park.world(null,cfg)
+ assert.equal(w.sections[0].obj,obj)
+}

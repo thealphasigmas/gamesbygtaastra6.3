@@ -40,6 +40,7 @@ export class Race{
   }
   this.gold=round(distance/[38,28,49,30,29,37,31,35][cfg.map]+6)
   this.id='descent5/'+[cfg.map,cfg.mode,cfg.car,start,cfg.weather,cfg.density,cfg.assist].join('.')
+  if(world.course)this.id+='.'+[world.course.id,world.course.leg,cfg.job,cfg.risk7].join('.')
   this.pb=read(this.id)||{}
   this.trace=read(this.id+'/trace')
   if(this.trace?.seed!==seed)this.trace=null

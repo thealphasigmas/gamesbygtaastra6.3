@@ -226,6 +226,12 @@ export function stepHinges(car,sim,t,dt,notify){
     point.copy(sample).applyQuaternion(orient).add(pivot)
     at.copy(sample).applyQuaternion(h.lastQ).add(h.lastP)
     delta.subVectors(point,at)
+    if(w.pass){
+     const track=w.locate(point.x,point.z),side=sign(track.q)
+     if(point.y<track.y+1&&abs(track.q)+R>(side<0?w.width*.5:track.edge)-.24){
+      normal.set(-side*track.cs,0,-side*track.sn);consider({kind:'guardrail'})
+     }
+    }
     for(const item of near){
      if(!sweep(at,delta,item))continue
      if(item.kind==='guardrail'){

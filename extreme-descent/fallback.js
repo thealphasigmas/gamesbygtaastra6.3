@@ -1,3 +1,5 @@
+import {lite as drawTour} from './tour.js'
+import * as Ghats from './ghats.js'
 import * as Roam from './roam.js'
 import {drawTargets} from './stunts.js'
 import * as Park from './park.js'
@@ -390,6 +392,8 @@ export class Fallback{
       for(let k of [-.088,-.061,-.054])line(c,k===-.061?'#3c4348':'#c9d1d5',H*.015,0,yy+d*W*.5+H*k,W,yy-d*W*.5+H*k)
       for(let k of [.245,.273])line(c,'#fcb033',H*.018,0,yy+d*W*1.36+H*k,W,yy-d*W*.74+H*k)
       line(c,'#e3dfcb',H*.011,0,yy+d*W*.50+H*.016,W,yy-d*W*.50+H*.016)
+    }else if(world.pass){
+      ;({px,py,span,angle,tilt}=Ghats.lite(c,world,p,W,H,spec,view))
     }else if(world.roam){
       ;({px,py,span,angle,tilt}=Roam.drawLite(c,world,p,W,H,spec,view))
     }else{
@@ -416,10 +420,10 @@ export class Fallback{
         return {x:W*(car.reporting&&!small?.71:.5)+(world.center(z)-cx)*scale,y,scale,w:world.width*.5*scale}
       }
       let prev
-      const props=(world.props||[]).map(o=>thrown(o,this.clock,world))
+      const props=(world.props||[]).map(o=>thrown(o,this.clock,world)).concat((world.actors||[]).filter(o=>!o.broken))
         .filter(o=>(-o.z-s)*reverse>=.5-dist&&(-o.z-s)*reverse<359)
         .sort((a,b)=>(b.z-a.z)*reverse)
-      const events=world.events||[]
+      const events=world.course?world.events.filter(e=>e.s>=s-25&&e.s<s+470&&e.kind!=="corner"):world.events||[]
       for(let j=180;j>=-10;j-=j>70?4:j>40?2:1){
         const z=(reverse===1?floor(s/2)+j:Math.ceil(s/2)-j)*2
         if((z-s)*reverse+dist<.5)break
@@ -500,7 +504,7 @@ export class Fallback{
               c.fillStyle=stripe
               for(let sign of [-1,1])c.fillRect(x+sign*w-.22*scale,y-7.2*scale,.44*scale,7.2*scale)
               c.fillStyle='#fff';c.textAlign='center';c.font='italic 900 '+(scale*1.24)+'px sans-serif'
-              c.fillText(board||(z===48?(world.park?world.name:world.lab?'IMPACT LAB':banners[cfg.map]):z===650?'TAKE OFF':'FINISH'),x,y-5.86*scale,w*1.87)
+              c.fillText(board||(z===48?(world.park?world.name:world.lab?'IMPACT LAB':world.course?.name||banners[cfg.map]):z===650?'TAKE OFF':'FINISH'),x,y-5.86*scale,w*1.87)
             }
           }
         }
@@ -508,7 +512,7 @@ export class Fallback{
         while(props.length&&(-props.at(-1).z-z)*reverse>=0){
           const o=props.pop(),q=projection(-o.z)
           const X=q.x+(o.x-world.center(-o.z))*q.scale,Y=q.y-(o.y-world.height(-o.z))*q.scale
-          if((-o.z-s)*reverse<-.7)foreground.push([o,X,Y,q.scale])
+          if(o.color)drawTour(c,o,X,Y,q.scale);else if((-o.z-s)*reverse<-.7)foreground.push([o,X,Y,q.scale])
           else prop(c,o,X,Y,q.scale)
         }
         if(world.lab?.wall&&(cfg.target-z)*reverse>=0&&(cfg.target-z)*reverse<2){

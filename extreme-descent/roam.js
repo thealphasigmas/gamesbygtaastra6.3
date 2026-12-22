@@ -1,3 +1,4 @@
+import {market,stone,detail,palm} from './finishes.js'
 // Free Drive • Kesar Basin. Local metres, north = increasing s = negative world Z.
 import * as T from 'three'
 const {max,min,sin,cos,abs,PI,hypot,atan2,floor,round}=Math
@@ -153,12 +154,13 @@ export function world(layer,cfg={},lite=false){
   if(x===480||x===240&&s%240===200)continue
   const h=4.2+3.15*floor(rand()*3),b=21+rand()*19,d=18+rand()*18,col=tones[floor(rand()*6)]
   block(x,s,b,d,h,col)
+  if(!lite)market(x,s,b,d,h,item,cfg.quality==='Low')
   box(x,h,s,b+.9,.48,d+.9,0xe5d4b7)
   for(const side of [-1,1]){
    for(let j=1;j<h;j+=3.2){
     for(let k=-2;k<=2;k++){
-     box(x+side*b*.5,j+1,s+k*d*.16,.09,1.65,d*.106,0x254459)
-     box(x+k*b*.16,j+1,s+side*d*.5,b*.098,1.65,.09,0x2e4655)
+     item('pane',x+side*b*.5,j+1,s+k*d*.16,.09,1.65,d*.106,0x516071)
+     item('pane',x+k*b*.16,j+1,s+side*d*.5,b*.098,1.65,.09,0x596672)
     }
    }
    box(x+side*(b*.5+.78),3.74,s,1.7,.21,d*.94,rand()>.5?0x226365:0xb04728,0,side*-.16)
@@ -167,7 +169,18 @@ export function world(layer,cfg={},lite=false){
   for(let t=0;t<3;t++)tower(x-4,h+.68+t,s,3.16,.10,3.16,0x607888)
   for(const side of [-1,1]){
    const sx=x+side*(b/2+.41),shade=[0xb53520,0xcf7116,0x42654c,0x268697][floor(rand()*4)]
-   box(sx,1.50,s,1,3,4,0x314351)
+   item('pane',sx,1.50,s,1,3,4,0x445467)
+   for(const k of [-1,0,1]){
+    box(sx+side*.535,1.49,s+k*2,.12,3.01,.11,0x262525)
+    if(k)box(sx+side*.62,1.37,s+k*.17,.061,.68,.047,0xd7d7ce)
+   }
+   box(sx+side*.56,2.62,s,.14,.085,4.09,0xb8b3a8)
+   for(const k of [-1,1]){
+    const q=s+.32*d*k
+    box(sx+side*.12,1.39,q,.96,2.78,d*.20,0x565650)
+    box(sx+side*.57,2.89,q,.26,.28,d*.20,0x393836)
+    if(cfg.quality!=='Low')for(let u=1;u<21;u++)item('facade',sx+side*.613,.125*u,q,.043,.027,d*.195,0x373934)
+   }
    for(let m=-5;m<=5;m++)box(sx+side*.60,3.33,s+m*.84,2.74,.22,.838,m%2?0xf6e5b3:shade,0,-side*.24)
    for(let k=-2;k<=2;k++)box(x+k*b*.16,3.4,s+d*.5+.42,b*.12,.13,.98,shade)
    tower(sx+side*.27,5.9,s-4,.092,11.8,.092,0x423e36)
@@ -227,7 +240,7 @@ export function world(layer,cfg={},lite=false){
   const h=8+rand()*5
   solid(x,s,.5,.5,h,0x83684a)
   tower(x,h*.5,s,.48,h,.48,0x846248)
-  for(let j=0;j<11;j++)item('leaf',x,h+rand()*1.25,s,.72,.45,8,j%2?0x35532c:0x727e34,.19,j*.04,j*.58)
+  for(let j=0;j<11;j++)item('palm',x,h+rand()*.45,s,1.45,3.8,4.4,j%2?0x35532c:0x727e34,.45*sin(j*2),j*.04,j*.58)
  }
  if(lite)return w
  buildLandscape(layer,w,cfg,rand,item,batches)
@@ -236,7 +249,8 @@ export function world(layer,cfg={},lite=false){
 function buildLandscape(layer,w,cfg,rand,item,batches){
  const detailed=cfg.quality!=='Low'
  // Split into chunks so the renderer can cull distant terrain in chase view.
- const terrain=new T.MeshStandardMaterial({vertexColors:true,roughness:.96})
+ const atlas=detail()
+ const terrain=stone(new T.MeshStandardMaterial({vertexColors:true,roughness:.96}),'sand',atlas)
  const tint=new T.Color()
  for(let a=-4;a<4;a++)for(let b=-1;b<6;b++){
   const n=detailed?54:42,g=new T.PlaneGeometry(240,240,n,n)
@@ -261,13 +275,24 @@ function buildLandscape(layer,w,cfg,rand,item,batches){
   const {path,half,col}=w.roads[j],lift=(col==='#b5966c'?.129:.06)+j*.001
   const pt=([x,s],offset,up=0)=>{
    if(abs(path[0][0]-path.at(-1)[0])>160)s+=offset;else x+=offset
-   return [x,ground(x,s)+lift+up,-s]
+   // Keep the visual road skin within a centimetre of the solver on flat streets.
+   const liftAt=city(x,s)?.006+j*.00052:lift
+   return [x,ground(x,s)+liftAt+up,-s]
+  }
+  const crossGap=pt=>{
+   const u=path[0][0]===path.at(-1)[0]?pt[1]-800:pt[0]-360
+   return abs(u-80*round(u/80))
   }
   for(let i=1;i<path.length;i++){
    const a=path[i-1],b=path[i]
    for(let h=0;h<8;h++){
     const u=half*(h/4-1),v=u+half/4
-    strip(pt(a,u),pt(a,v),pt(b,v),pt(b,u),col)
+    strip(pt(a,u),pt(a,v),pt(b,v),pt(b,u),half===8?'#3e4042':col)
+    if(half===8&&(h===0||h===7)&&min(crossGap(a),crossGap(b))>5){
+     const k=h===0?-1:1
+     const off=k*7.44
+     strip(pt(a,off,.017),pt(a,off+.13,.017),pt(b,off+.13,.017),pt(b,off,.017),0xd8cfad)
+    }
    }
    if(col==='#b5966c')continue
    const dash=half===22?.42:.087
@@ -313,7 +338,7 @@ function buildLandscape(layer,w,cfg,rand,item,batches){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
   geo.setIndex(indices);geo.computeVertexNormals()
-  layer.add(new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide})))
+  layer.add(new T.Mesh(geo,stone(new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}),'ridge',atlas)))
  }
  for(let i=0;i<(detailed?3900:1300);i++){
   const x=rand()*1324-662,s=rand()*1530+35
@@ -321,18 +346,53 @@ function buildLandscape(layer,w,cfg,rand,item,batches){
   const h=rand()*.69+.09
   item('leaf',x,ground(x,s)+h*.13,s,h*1.9,h,h*2.3,i%4===0?0x6a672d:i%3?0xb18c57:0x8b7634,0,0,rand()*PI)
  }
- const shapes={box:new T.BoxGeometry(),tube:new T.CylinderGeometry(.45,.55,1,12),leaf:new T.IcosahedronGeometry(.59,0)}
+ const shapes={pane:new T.BoxGeometry(),palm:palm(),facade:new T.BoxGeometry(),box:new T.BoxGeometry(),tube:new T.CylinderGeometry(.45,.55,1,12),leaf:new T.IcosahedronGeometry(.59,0)}
  const obj=new T.Object3D()
- for(const [type,items] of batches){
+ // Cull outlying facade batches as a unit when driving in the dunes or airfield.
+ const groups=[]
+ for(const [type,list] of batches){
+  if(type!=='facade'){groups.push([type,list]);continue}
+  const chunks=new Map()
+  for(const item of list){
+   const key=floor((item.s-550)/160)
+   if(!chunks.has(key))chunks.set(key,[])
+   chunks.get(key).push(item)
+  }
+  for(const chunk of chunks.values())groups.push([type,chunk])
+ }
+ for(const [type,items] of groups){
   const mesh=new T.InstancedMesh(shapes[type],new T.MeshStandardMaterial({roughness:.86}),items.length)
+  if(type==='pane'){
+   mesh.material.roughness=.24;mesh.material.metalness=.48;mesh.material.envMapIntensity=1.1
+   mesh.material.onBeforeCompile=s=>{
+    s.vertexShader='varying vec3 glazed;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n glazed=position;')
+    s.fragmentShader='varying vec3 glazed;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+      float u=abs(glazed.x)>.4999?glazed.z:glazed.x;
+      float blinds=.5+.5*sin(u*116.);
+      float rail=smoothstep(.004,.016,abs(glazed.y-.29));
+      float frame=smoothstep(.0,.034,.5-max(abs(u),abs(glazed.y)));
+      outgoingLight*=mix(.45,1.35,glazed.y+.5)*(.85+.24*blinds);
+      outgoingLight=mix(outgoingLight*.47+vec3(.087),outgoingLight,frame*rail);
+      #include <opaque_fragment>`)
+   }
+  }
+  if(type==='palm')mesh.material.side=T.DoubleSide
+  if(type==='box'||type==='facade')stone(mesh.material,'plaster',atlas)
   for(let i=0;i<items.length;i++){
    const v=items[i]
    obj.position.set(v.x,v.y,-v.s);obj.scale.set(v.b,v.h,v.d)
    obj.rotation.set(v.rx,v.ry,v.rz,'YXZ');obj.updateMatrix()
    mesh.setMatrixAt(i,obj.matrix);mesh.setColorAt(i,tint.set(v.tint))
   }
-  mesh.receiveShadow=true;mesh.castShadow=detailed&&type==='box'
-  layer.add(mesh)
+  mesh.receiveShadow=true;mesh.castShadow=detailed&&(type==='box'||type==='palm')
+  if(type==='facade'){
+   mesh.computeBoundingSphere()
+   const lod=new T.LOD()
+   lod.position.copy(mesh.boundingSphere.center)
+   mesh.position.copy(lod.position).negate()
+   lod.addLevel(mesh,0);lod.addLevel(new T.Group(),cfg.quality==='Low'?245:420,.12)
+   layer.add(lod)
+  }else layer.add(mesh)
  }
 }
 function heading(p){

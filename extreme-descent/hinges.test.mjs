@@ -24,7 +24,7 @@ function run(c,s,id,speed,x,y=0,height=2,reverse=false){
 let direct=0
 for(let i=0;i<cars.length;i++){
  const s=cars[i],c=equip(createCar(i),s,i)
- if(i>=38)assert.deepEqual(Object.keys(c.hinges).sort(),i>=45?['boot','fl','fr','hood']:['boot','fl','fr','hood','rl','rr'])
+ if(i>=38)assert.deepEqual(Object.keys(c.hinges).sort(),[45,46].includes(i)?['boot','fl','fr','hood']:['boot','fl','fr','hood','rl','rr'])
  for(const h of Object.values(c.hinges)){
   assert(h.probes.length>=5)
   assert(h.reach>0&&Number.isFinite(h.reach))

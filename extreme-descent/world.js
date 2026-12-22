@@ -1,3 +1,4 @@
+import {crownTexture} from './alpine.js'
 import * as T from 'three'
 
 const {sin,cos,floor,min,max,abs,PI,pow}=Math
@@ -32,11 +33,11 @@ function makeTexture(c){
 function asphalt(i,r,step=1){
   let canvas=document.createElement('canvas');canvas.width=1024/step;canvas.height=2048/step
   const p=canvas.getContext('2d'),im=p.createImageData(canvas.width,canvas.height)
-  const grain=[15,15,15,11,12,18,24][i]
-  const streak=Float32Array.from({length:1024},(_,x)=>r()*5+3*cos(x*.041)+5*sin(x*.102))
+  const grain=[9,10,6,7,9,12,15][i]
+  const streak=Float32Array.from({length:1024},(_,x)=>r()*2+1.4*cos(x*.041)+1.8*sin(x*.102))
   const base=[75,151,73,48,151,126,101][i],red=[0,8,0,-2,7,37,37][i],blue=[4,-6,4,8,25,-30,-31][i]
   for(let y=0,n=0;y<2048;y+=step)for(let x=0;x<1024;x+=step){
-    const v=base+streak[x]+(r()+r()-1)*grain*2+5*hash(x>>3,y>>3)+5*hash(x>>1,y>>1)
+    const v=base+streak[x]+(r()+r()-1)*grain*2+3*hash(x>>3,y>>3)+2*hash(x>>1,y>>1)
     im.data[n++]=v+red;im.data[n++]=v+(i===4?15:1);im.data[n++]=v+blue;im.data[n++]=255
   }
   p.putImageData(im,0,0)
@@ -208,9 +209,9 @@ function wildCenter(s){
   const u=clamp((t-166)/366)
   return [8,-7,6,-9,7][i]*sin(PI*u)**2
 }
-export function makeWorld(scene,index=0,lite=false,quality='High'){
+export function makeWorld(scene,index=0,lite=false,quality='High',course=null){
   const low=quality==='Low',ultra=quality==='Ultra',detail=low?.65:quality==='Medium'?.84:ultra?1.2:1
-  let seed=777+index
+  let seed=777+index+(course?course.leg*919+course.id*151:0)
   const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
   const stairs=index===1,jump=index===2
   const ghat=index===3,pass=index===4,canyon=index===5,timber=index===6
@@ -224,11 +225,12 @@ export function makeWorld(scene,index=0,lite=false,quality='High'){
   // Each landing is a horizontal tangent between opposing bends. The
   // raised treads and their collision normals share the same centreline.
   const bends=[[48,0],[218,14],[456,-14],[681,12],[902,-11],[1145,15],[1384,-13],[1642,15],[1836,0]]
-  if(stairs)for(let i=0;i<bends.length-1;i++){
+  if(stairs&&!course)for(let i=0;i<bends.length-1;i++){
     const [s,x]=bends[i],right=bends[i+1][1]>x
     events.push({s:s+(i===0?76:21),kind:'turn',name:(right?'Right bend ↗':'Left bend ↖')+(i===0?' · steps ahead':i===6?' · run-out':'')})
   }
   const center=s=>{
+    if(course)return course.center(s)
     if(stairs){
       for(let j=1;j<bends.length;j++){
         const [end,x]=bends[j]
@@ -395,7 +397,7 @@ export function makeWorld(scene,index=0,lite=false,quality='High'){
     for(const sign of [-1,1])solid(center(s)+sign*(w-.1),height(s),s,.62,5.6+(w+.55)*.25,.67,'post')
   })
   obstacles.sort((a,b)=>b.z-a.z)
-  const route={stairs,lite,quality,grip,sector,events,length,width,center,height,smoothHeight,ground,obstacles,obstacleBins,launch}
+  const route={course,stairs,lite,quality,grip,sector,events,length,width,center,height,smoothHeight,ground,obstacles,obstacleBins,launch}
   if(stairs)Object.assign(route,{bypasses,branchAt,surface:(x,s)=>branchAt(x,s)??(abs(x-center(s))<=w?tread:shoulder)})
   if(lite)return {...route,update(){}}
   // Distant ridgelines use the same elevations as the ground queries
@@ -427,14 +429,17 @@ export function makeWorld(scene,index=0,lite=false,quality='High'){
         let high=y-base
         let cap=sm((high-(300-min(178,max(0,-base)*.4))+120*noise(x*.01,s*.01)+50*rand())/75)
         let tint=rock.clone().lerp(grass,sm(.89-high*.015-.6*noise(s*.017,x*.018)+.39*rand())).lerp(snow,cap)
-        if(ghat)tint=grass.clone().lerp(color('#234a34'),.18+.64*noise(x*.016,s*.035)).multiplyScalar(.97+.32*sin((d*.68)*1.45))
+        if(ghat)tint=grass.clone().lerp(color('#234a34'),.18+.64*noise(x*.016,s*.035)).multiplyScalar(.74+.39*noise(x*.18,s*.11))
         if(pass)tint=snow.clone().lerp(rock,clamp((noise(x*.033,s*.016)-.49)*2)).multiplyScalar(.86+.18*rand())
         if(canyon)tint=rock.clone().lerp(grass,.74*sm((48-high)/47)+.14*rand()).multiplyScalar(.92+.18*sin(y*.87)+.13*cos(y*.65))
         if(timber)tint=grass.clone().lerp(rock,noise(s*.025,x*.05))
         if(stairs)tint.multiplyScalar(.94+.17*sin(y*.47)+.06*sin(y*1.3))
         tint.multiplyScalar((.82+.21*rand())*(.69+.45*noise(x*.009,s*.008)))
         if(j<2)tint.lerp(rock,.55)
-        if(jump)tint.lerp(snow,clamp(.37+.84*noise(x*.009,s*.014)-.22*noise(s*.11,x*.04)))
+        if(jump){
+          const drift=noise(x*.012,s*.018)*.62+noise(s*.076,x*.056)*.24+noise(x*.002,s*.003)*.14
+          tint=color('#404f63').lerp(color('#b8d0e5'),sm((drift-.20)*2.8)).lerp(snow,sm((drift-.32)*4.2))
+        }
         if(ghat&&d>5)tint.multiplyScalar(.86+.32*noise(x*.015,s*.011))
         if(wild&&s>810&&s<4000){
           const boundary=abs(s-Math.round(s/960)*960)
@@ -487,6 +492,7 @@ export function makeWorld(scene,index=0,lite=false,quality='High'){
     mineralCanvas=canvas
   }
   const mineral=makeTexture(mineralCanvas)
+  mineral.anisotropy=4
   const terrain=land.mesh(scene,{side:T.FrontSide,map:mineral})
   // Blend a second, rotated scale of mineral grain over the ground.
   if(!low){
@@ -495,10 +501,26 @@ export function makeWorld(scene,index=0,lite=false,quality='High'){
         vec2 strataUV=mat2(.74,.67,-.67,.74)*vMapUv;
         float weathering=texture2D(map,strataUV*.177).g;
         float contact=texture2D(map,strataUV*5.65).g;
-        diffuseColor.rgb*=mix(.84,1.21,weathering)*mix(.84,1.19,contact);
+        float bank=texture2D(map,vMapUv*vec2(.44,1.8)).r;
+        float stratum=texture2D(map,strataUV*vec2(.53,7.4)).g;
+        float upness=abs(inverseTransformDirection(normalize(vNormal),viewMatrix).y);
+        float exposed=smoothstep(.45,.91,1.-upness+.54*bank+.32*stratum);
+        diffuseColor.rgb*=mix(.71,1.36,weathering)*mix(.74,1.34,contact);
+        ${jump||pass?`
+          // Smooth snow fields mask rock grain on horizontal shelves.
+          vec3 ice=vColor.rgb*vec3(.69,.81,.97)*(.90+.17*weathering+.08*bank);
+          ice*=.78+.22*smoothstep(.31,.94,upness);
+          vec3 stone=vec3(.092,.125,.173)*(.24+stratum*1.38+contact*.45);
+          float vein=texture2D(map,vMapUv*vec2(.18,.69)).g;
+          float slab=smoothstep(.62,.86,(1.-upness)*.48+vein*.56+stratum*.24+bank*.27);
+          diffuseColor.rgb=mix(ice,stone,smoothstep(.23,.89,max(slab*.74,exposed*.87)));
+        `:`
+          diffuseColor.rgb*=mix(vec3(.69,.74,.82),vec3(1.23,1.17,.99),bank);
+          diffuseColor.rgb*=1.-exposed*(.61-.55*stratum);
+        `}
       `)
     }
-    terrain.material.customProgramCacheKey=()=>'v6ground'
+    terrain.material.customProgramCacheKey=()=>'v6ground'+(jump||pass)
   }
   let prev
   const lanes=stairs?[-w,-11.2,-10.8,-10,-9.1,-8.55,-6.7,-4.8,-4.3,-3.5,-2.6,0,2.6,3.5,4.3,4.8,6.7,8.55,9.1,10,10.8,11.2,w]:[-w,-w*.86,-w*.51,0,w*.51,w*.86,w]
@@ -906,6 +928,7 @@ export function makeWorld(scene,index=0,lite=false,quality='High'){
   if(wild){
     labels=['KONKAN GHAT','FINISH','3 BUMPS    100 M','JUMP    100 M','EMBER CANYON','HIMALAYAN PASS','TIMBER TRAIL','ALPINE RIDGE']
   }
+  if(course)labels[0]=course.name.toUpperCase()
   labels.forEach((str,k)=>{
     ctx.fillStyle='#12171a';ctx.fillRect(0,k*128,1024,128)
     ctx.fillStyle=wild&&k===2?'#ffbe22':wild&&k===3?'#13ecce':ink
@@ -956,25 +979,6 @@ export function makeWorld(scene,index=0,lite=false,quality='High'){
     g.setAttribute('position',new T.Float32BufferAttribute(tree.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(tree.u,2));g.setIndex(tree.t);g.computeVertexNormals()
     return g
   }
-  function firTexture(){
-    const c=document.createElement('canvas'); c.width=384;c.height=768
-    const p=c.getContext('2d')
-    p.fillStyle='#594733';p.beginPath();p.moveTo(192,20);p.lineTo(200,768);p.lineTo(184,768);p.fill()
-    for(let n=0;n<205;n++){
-      let side=rand()>.5?1:-1,t=rand(),len=(1+t*152)*(.35+rand()*.72),y=27+t*574
-      let val=93+rand()*117+(1-t)*31
-      const dy=(.2+.7*rand())*len
-      p.strokeStyle='rgb('+val+','+val+','+val+')'
-      p.lineWidth=5;p.beginPath();p.moveTo(192,y);p.lineTo(192+side*len,y+dy);p.stroke()
-      p.lineWidth=2;p.beginPath()
-      for(let j=0;j<95;j++){
-        const f=rand(),x=192+len*side*f,v=y+dy*f,b=3+rand()*(t*31+5)*(1-f*.55)
-        p.moveTo(x,v);p.lineTo(x+side*(b*rand()*1.2),v+b*(rand()-.3)*1.6)
-      }
-      p.stroke()
-    }
-    const t=makeTexture(c);t.wrapS=t.wrapT=T.ClampToEdgeWrapping;return t
-  }
   // Branches and individually lit clumps are generated once, then
   // instanced as crossed foliage cards with an opaque cutout pass.
   function shrubMap(grass){
@@ -983,10 +987,10 @@ export function makeWorld(scene,index=0,lite=false,quality='High'){
     const ink=k=>'rgb('+k+','+k+','+k+')'
     if(grass){
       for(let j=0;j<370;j++){
-        const x=rand()*354+15,y=rand()*222+26,dx=42*(rand()-.5)
-        p.fillStyle=ink(floor(70+rand()*150+(246-y)*.14));p.beginPath();p.moveTo(x-3,384)
+        const x=rand()*244+70,y=rand()*222+26,dx=115*(rand()-.5)
+        p.fillStyle=ink(floor(70+rand()*150+(246-y)*.14));p.beginPath();p.moveTo(192+(x-192)*.69-2,384)
         p.quadraticCurveTo(x-4,210+y*.36,x+dx,y)
-        p.quadraticCurveTo(x+6,202+y*.36,x+6,384);p.fill()
+        p.quadraticCurveTo(x+6,202+y*.36,192+(x-192)*.69+2,384);p.fill()
       }
     }else{
       p.lineWidth=9;p.strokeStyle='#514637'
@@ -1056,6 +1060,20 @@ export function makeWorld(scene,index=0,lite=false,quality='High'){
       }
     }else put('far',x,y,-s,h*.21,h*1.52,h*.21,c)
   }
+  // Visual stand clusters follow the existing slope. No additions to the contact grid.
+  if(jump&&!low)for(let i=0;i<length*.42;i++){
+    const s=hash(i,32)*length
+    if(s>635&&s<803)continue
+    const sign=hash(i,43)<.5?-1:1
+    for(let k=0;k<4;k++){
+      const z=s+hash(i,k)*20-10
+      const d=5+hash(i,61)**3*53+hash(i,k+11)*10
+      const x=center(z)+sign*(w+d),y=support(x,z),h=10+hash(i,k+5)*19
+      if(y>smoothHeight(z)+82)continue
+      const shade=color('#627e84').lerp(color('#d7e9f6'),hash(i,k+23))
+      put('pine',x,y-.13*h,-z,h*.79,h,h*.79,shade,0,i+k*2.4)
+    }
+  }
   for(let i=0;i<length*.85;i++){
     let s=rand()*(length+95)-56,side=rand()>.5?1:-1
     if(jump&&s>685&&s<730)continue
@@ -1099,7 +1117,19 @@ export function makeWorld(scene,index=0,lite=false,quality='High'){
       if(bio===4||noise(s*.09,side*10)<.31)continue
       const x=center(s)+side*(w+.9+rand()*3.3),y=support(x,s),h=.64+rand()*.87
       const tint=color(bio===5?'#af7d37':'#445427').lerp(color(bio===5?'#f6c780':'#b3b65f'),rand()).multiplyScalar(1.6)
-      put('grass',x,y-h*.41,-s,h*1.7,h,h*1.97,tint,0,rand()*6)
+      put('grass',x,y-h*.33,-s,h*2.4,h*.87,h*2.56,tint,0,rand()*6)
+    }
+  }
+  // Low ferns grow in loose clumps down the banks, outside the barrier line.
+  if(!low&&(ghat||timber||index===0||wild)){
+    for(let i=0;i<length*.71;i++){
+      const s=hash(i,309)*length,side=hash(i,461)>.5?1:-1
+      if(![0,3,6].includes(sector(s).index))continue
+      for(let j=0;j<3;j++){
+        const q=s+hash(i,j)*3,x=center(q)+side*(w+2+hash(i,41)*12+hash(i,j)*2)
+        const h=.54+hash(i,j+31)*2.75
+        put('shrub',x,support(x,q)-h*.38,-q,3.5*h,h,2.7*h,color('#3c5b27').lerp(color('#9bad53'),hash(i,j)*.85),0,i+j*2)
+      }
     }
   }
   // Plane pairs of wildflower and seed heads grouped along the verge.
@@ -1201,10 +1231,37 @@ export function makeWorld(scene,index=0,lite=false,quality='High'){
     return g
   }
   const geom={mesa:formation(),rod:new T.CylinderGeometry(1,1,1,8),frond:frond(),shrub:pine(),grass:pine(),rail:new T.BoxGeometry(),pine:pine(),far:new T.ConeGeometry(1,1,5,1,true),trunk:new T.CylinderGeometry(.36,.52,1,6),rock:boulder()}
+  if(groups.has('pine')&&!low){
+    const firs=groups.get('pine')
+    for(let i=0;i<3;i++){
+      const key=i?'pine'+i:'pine'
+      const trees=firs.filter((e,k)=>Math.floor(hash(k,79)*3)===i)
+      for(let k=0;k<trees.length;k++){
+        const size=1.08+hash(k,i)*.44
+        trees[k].mat.scale(new T.Vector3(size,.84+.17*hash(i,k),size))
+      }
+      geom[key]=geom.pine;groups.set(key,trees)
+    }
+  }
   const updateGroups=[]
   for(let [name,list] of groups){
-    const foil=name==='pine'?firTexture():name==='frond'?palmLeaf():name==='shrub'||name==='grass'?shrubMap(name==='grass'):null
+    const conifer=name.startsWith('pine')
+    const foil=conifer?crownTexture(+name.slice(4)||0,jump):name==='frond'?palmLeaf():name==='shrub'||name==='grass'?shrubMap(name==='grass'):null
     const mat=new T.MeshLambertMaterial(foil?{map:foil,alphaTest:.36,side:T.DoubleSide}:{})
+    if(conifer&&jump)mat.emissive.setHex(0x0b131a)
+    if(name==='shrub'||conifer||name==='grass'){
+      mat.customProgramCacheKey=()=>conifer&&jump?'frosted-fir':'leaf'
+      mat.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+          float shade=smoothstep(.08,.91,vMapUv.y);
+          ${jump&&conifer?`
+            float snowCap=smoothstep(.11,.66,texture2D(map,vMapUv).r);
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.71,.81,.89),snowCap*.78);
+            totalEmissiveRadiance+=vec3(.14,.18,.23)*snowCap;
+          `:''}
+          diffuseColor.rgb*=mix(vec3(.41,.48,.56),vec3(1.48,1.41,1.24),shade);`)
+      }
+    }
     if(name==='frond')mat.emissive.setHex(0x0c1506)
     if(name==='rock'||name==='mesa'){
       mat.map=mineral

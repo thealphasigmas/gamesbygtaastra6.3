@@ -11,6 +11,9 @@ export function compare(spec,tune={}){
  test.reset();test.velocity.z=-100/3.6;input.throttle=0;input.brake=1
  for(let i=0;i<2400&&test.velocity.length()>.2;i++)test.step(1/120,input,damage)
  const result={time:t<3600?t/120:Infinity,stop:-test.position.z-5}
+ test.reset();test.velocity.z=-100/3.6;input.grip=.76
+ for(let i=0;i<2400&&test.velocity.length()>.2;i++)test.step(1/120,input,damage)
+ result.wet=-test.position.z-5
  cache.set(key,result);return result
 }
 

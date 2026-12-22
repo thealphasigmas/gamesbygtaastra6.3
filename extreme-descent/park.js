@@ -3,10 +3,11 @@
 import * as T from 'three'
 import {sprite} from './sprites.js'
 const {min,max,abs,floor,round,PI,sin,cos}=Math, tau=2*PI, turn=new T.Quaternion(), Y=new T.Vector3(0,1,0)
+const Zaxis=new T.Vector3(0,0,1)
 const clip=(x,a,b)=>min(b,max(a,x)), X=new T.Vector3(1,0,0), up=new T.Vector3()
 const length=320, storage='extreme-descent-route-v5'
 const roads=['Straight','Downhill','Crest','Rollers','Wet strip']
-const features=['Open road','Jump','Sky ramp','Roll wedge','Loop','Split gate','Slalom','Wall','Kicker','Twin ramps']
+const features=['Open road','Jump','Sky ramp','Roll wedge','Loop','Split gate','Slalom','Wall','Kicker','Twin ramps','Corkscrew','Wall ride','Bridge gap']
 const lane=['Left','Centre','Right']
 const tile=(road=0,obj=0,l=1,at=100,size=1)=>({road,obj,l,at,size})
 const courses=[
@@ -18,7 +19,13 @@ const courses=[
  ['Vertical loop','Stay on the loop for a full turn',132,[tile(0,4)]],
  ['Double loop','Complete both loops in one run',136,[tile(0,4),tile(0,4,2)]],
  ['Precision gates','Clear the chicane without a hit',76,[tile(0,6),tile(0,5,0)]],
- ['Touchdown','Land upright inside the teal box · aim for 31 m',94,[tile(0,8)]]
+ ['Touchdown','Land upright inside the teal box · aim for 31 m',94,[tile(0,8)]],
+ ['Monsoon gauntlet','Pass four gates and land a jump',92,[tile(4,6),tile(0,8),tile(3,5),tile(0,9)]],
+ ['Triple loop','Link three full rotations',143,[tile(0,4),tile(0,4,2),tile(0,4)]],
+ ['Ridge flight','2.24 km · score three clean landings',125,[tile(0,1),tile(1,9),tile(3,0),tile(0,8),tile(0,1),tile(2,0),tile(0,9)]],
+ ['Corkscrew','Keep the tyres loaded for a full twist',153,[tile(0,10)]],
+ ['Wall ride','Ride the bank to its exit',118,[tile(0,11)]],
+ ['Broken bridge','Clear 28 m and land on all four wheels',122,[tile(0,12)]]
 ]
 const valid=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi
 function load(){
@@ -27,7 +34,7 @@ function load(){
   if(!valid(p?.speed,0,200)||!Array.isArray(p.parts)||!valid(p.parts.length,1,10))return
   const parts=[]
   for(const {road,obj,l,at,size} of p.parts){
-   if(!valid(road,0,4)||!valid(obj,0,9)||!valid(l,0,2)||!valid(at,60,180)||!valid(size,0,2))return
+   if(!valid(road,0,4)||!valid(obj,0,features.length-1)||!valid(l,0,2)||!valid(at,60,180)||!valid(size,0,2))return
    parts.push(tile(road,obj,l,at,size))
   }
   return {speed:p.speed,parts}
@@ -91,7 +98,7 @@ export function command(a,cfg,toast=()=>{}){
  if(key==='back'||key==='forward')p.at=clip(p.at+(key==='back'?-20:20),60,180)
  if(key==='slow'||key==='fast')d.speed=clip(d.speed+(key==='slow'?-10:10),0,200)
  if(key==='stop')d.speed=0
- if(['l','obj','size','road'].includes(key)&&valid(i,0,key==='road'?4:key==='obj'?9:2))p[key]=i
+ if(['l','obj','size','road'].includes(key)&&valid(i,0,key==='road'?4:key==='obj'?features.length-1:2))p[key]=i
  return 'editor'
 }
 const smooth=t=>{t=clip(t,0,1);return t*t*(3-2*t)}
@@ -115,7 +122,7 @@ export function world(layer,cfg){
   return base[i]+profile(sections[i].road,clip(s-i*length,0,length))
  }
  const sectorList=sections.map((p,i)=>({index:0,name:roads[p.road]+' '+(i+1),grip:p.road===4?.65:1}))
- const w={park:true,custom,id,speed,goal,name,sections,width:26,length:total,height,smoothHeight:height,center:()=>0,sector:s=>sectorList[index(s)],ramps:[],loops:[],props:[],gates:[],events:[],obstacles:[],obstacleBins:[],update(){}}
+ const w={park:true,custom,id,speed,goal,name,sections,width:26,length:total,height,smoothHeight:height,center:()=>0,sector:s=>sectorList[index(s)],ramps:[],gaps:[],loops:[],props:[],gates:[],events:[],obstacles:[],obstacleBins:[],update(){}}
  function add(o){
   w.obstacles.push(o)
   for(let j=floor((-o.z-o.d*.5-9)/10);j<=floor((-o.z+o.d*.5+9)/10);j++)(w.obstacleBins[j]??=[]).push(o)
@@ -146,6 +153,12 @@ export function world(layer,cfg){
    case 6:gate(s-30,x,4.3/k);gate(s+35,x+(l===2?-5:5),4.3/k);gate(s+100,x,4.3/k);break
    case 7:block(s,x,6*k,1.65);break
    case 8:ramp(s,x,3.5,23,1.65*k);break
+   case 12:ramp(s,x,4.2,31,2.25*k);w.gaps.push({s,end:s+28*k});break
+   case 10:case 11:{
+    const axis=obj===10?'twist':'bank'
+    w.loops.push({s,x,y:height(s),R:obj===10?7:8,b:3.45,shift:0,axis,run:min(130,length-at-8)})
+    break
+   }
    case 9:ramp(s,x-3,2.5,27,3.15*k);ramp(s,x+3,1.85,19,2.55*k,true);break
   }
  })
@@ -155,6 +168,7 @@ export function world(layer,cfg){
  }
  w.ground=(x,s)=>{
   const r=w.rampAt(x,s)
+  if(w.gaps.some(g=>s>g.s&&s<g.end))return height(s)-22
   return height(s)+(r?r.rise(s-r.s+r.len,x-r.x):0)
  }
  w.events.push({s:total,kind:'finish',name:'Finish'})
@@ -178,7 +192,14 @@ export function reset(sim,restart=true){
  sim.gear=clip(sim.redlines.findIndex(v=>v>speed*1.04)+1||sim.spec.gears,1,sim.spec.gears)
  sim.loop=null;w.stats.prev=-sim.position.z
 }
-const complete=(w,t=w.stats)=>[t.score>=1000,t.distance>=75,t.air>=2.4,t.flips>=1,t.clean>=1,t.loops>=1,t.loops>=2,t.gates===4,t.bullseye][w.id]
+const complete=(w,t=w.stats)=>[t.score>=1000,t.distance>=75,t.air>=2.4,t.flips>=1,t.clean>=1,t.loops>=1,t.loops>=2,t.gates===4,t.bullseye,t.gates>=4&&t.clean>=1,t.loops>=3,t.clean>=3,t.loops>=1,t.loops>=1,t.clean>=1&&t.distance>=28][w.id]
+// A banked strip with a smooth entry and exit. Contact is released if
+// speed cannot provide the normal acceleration required by the top arc.
+const bankAngle=(r,a)=>r.axis==='bank'?.66*(1-cos(a)):a-sin(a)
+function path(r,a,q,h=0){
+ const u=bankAngle(r,a),d=r.run*a/tau
+ return [r.x+q*cos(u)+(r.R-h)*sin(u),r.y+q*sin(u)+r.R-(r.R-h)*cos(u)+.024,-r.s-d]
+}
 function takeLoop(p,input,d,dt,toast){
  const w=p.world,t=w.stats,s=-p.position.z
  if(!p.loop){
@@ -195,6 +216,27 @@ function takeLoop(p,input,d,dt,toast){
  // A circular contact constraint acts only while the tyres have load.
  // Tangential work comes from gravity, engine, drag, braking and rolling losses.
  const g=input.gravity??9.81,v=r.speed,R=r.R
+ if(r.axis){
+  const u=bankAngle(r,r.a),factor=tau/r.run
+  const slope=(r.axis==='bank'?.66*sin(r.a):1-cos(r.a))*factor*R
+  const len=Math.hypot(1,slope),along=v/len,angular=along*slope/R
+  const load=R*angular*angular+g*cos(u)
+  const gas=(input.throttle||0)*min(5,p.spec.hp*635/(max(10,v)*p.spec.mass))*(1-d.engine)
+  const brake=(input.brake||input.handbrake?10:0)*(1-.8*d.brakes)*(1-p.fade)
+  r.speed+=dt*(gas-brake-g*sin(u)*slope/len-.012*max(0,load)-.61*p.spec.drag*v*v/p.spec.mass)
+  r.a=min(tau,r.a+factor*along*dt)
+  r.lateral+=dt*((input.steer||0)*7-r.lateral*2.5)
+  r.offset+=dt*r.lateral
+  p.position.set(...path(r,r.a,r.offset))
+  p.position.y+=p.world.height(-p.position.z)-r.y
+  p.velocity.set((slope*along+r.lateral)*cos(u),(slope*along+r.lateral)*sin(u),-along)
+  p.quaternion.setFromAxisAngle(Zaxis,u).multiply(turn.setFromAxisAngle(Y,-Math.atan(slope)))
+  p.omega.set(0,0,angular);p.suspension.fill(min(.075,max(0,load)*.00085));p.grounded=true;p.gForce=load/g
+  if(r.a>=tau){p.loop=null;p.omega.set(0,0,0)
+   if(!t.seen.has(r.s)){t.seen.add(r.s);t.loops++;t.score+=950;toast('Clean exit   +950')}
+  }else if(load<0||v<4||abs(r.offset)>r.b-p.spec.width*.35){p.loop=null;p.grounded=false;toast('Contact lost · Ctrl R to retry')}
+  return true
+ }
  const load=max(0,v*v/R+g*cos(r.a))
  const drive=min(5,p.spec.hp*635/(max(10,v)*p.spec.mass))*(input.throttle||0)*(1-d.engine)
  const brake=(input.brake||input.handbrake?10:0)*(1-.8*d.brakes)
@@ -279,6 +321,11 @@ export function camera(p,pos,aim,camera,view){
  if(!p.loop||view>=3&&view<=6)return
  const r=p.loop
  camera.up.set(0,1,0)
+ if(r.axis&&view!==1){
+  pos.copy(p.position);pos.y+=5;pos.z+=11;pos.x+=4
+  aim.copy(p.position);aim.y+=1;aim.z-=4;camera.fov=68
+  return
+ }
  if(view===1){
   camera.up.applyQuaternion(p.quaternion)
   pos.set(0,3,6).applyQuaternion(p.quaternion).add(p.position)
@@ -325,6 +372,10 @@ function build(layer,w){
   coords.push(-13,y,z,13,y,z);uv.push(0,s/9,1,s/9)
   tint.set(w.sector(s).grip<1?'#344f60':'#525962')
   for(let k=0;k<2;k++)col.push(tint.r,tint.g,tint.b)
+  if(w.gaps.some(g=>s>g.s&&s<=g.end)){
+   if(w.gaps.some(g=>s===g.s+2))box(0,y-1.5,z+2,26,3,.7,amber)
+   continue
+  }
   if(i)indices.push(i-2,i-1,i,i,i-1,i+1)
   const y2=w.height(s+2)
   function strip(l,r,c){quad([l,y+.019,z],[r,y+.019,z],[r,y2+.019,z-2],[l,y2+.019,z-2],c)}
@@ -383,8 +434,9 @@ function build(layer,w){
   }
   quad(pt(len,-b),pt(len,b),bottom(len,b),bottom(len,-b),navy)
  }
- for(const {x,s,y,R,b,shift} of w.loops){
-  const point=(j,q,h=0)=>[x+q+shift*(j/120-sin(j*tau/120)/tau),y+R-(R-h)*cos(j*tau/120)+.028,-s-(R-h)*sin(j*tau/120)]
+ for(const r of w.loops){
+  const {x,s,y,R,b,shift}=r
+  const point=(j,q,h=0)=>r.axis?path({...r,y:w.height(r.s+r.run*j/120)},j*tau/120,q,h):[x+q+shift*(j/120-sin(j*tau/120)/tau),y+R-(R-h)*cos(j*tau/120)+.028,-s-(R-h)*sin(j*tau/120)]
   for(let j=0;j<120;j++){
    const strip=(q,t,col,h=0)=>quad(point(j,q,h),point(j,t,h),point(j+1,t,h),point(j+1,q,h),col)
    strip(-b,b,j%6?'#293e52':steel)
@@ -395,6 +447,7 @@ function build(layer,w){
     if(j%6===2)quad(point(j,0,.06),point(j-2,a*(b-.6),.06),point(j-1,a*(b-.6),.06),point(j+1,0,.06),teal)
    }
   }
+  if(r.axis)continue
   for(const a of [-1,1]){
    box(x+shift*(a===1?.9:.1)+a*(b+.4),y+R*.44,-s+a*(R+.92),.85,R*1.22,.95,navy)
    box(x+shift*(a===1?.9:.1)+a*(b+.4),y+R*.44,-s+a*(R+.92),.5,R*1.25,1.05,amber)
@@ -439,6 +492,11 @@ export function drawLite(c,w,projection,p,W,H,id=0){
    c.fillRect(a.x-a.scale*3,b.y,6*a.scale,a.y-b.y+1)
   }
  }
+ for(const g of w.gaps){
+  if(g.s< -p.position.z+1||g.s> -p.position.z+250)continue
+  const a=projection(g.s),b=projection(g.end)
+  c.fillStyle='#11182b';c.beginPath();c.moveTo(a.x-a.w,a.y);c.lineTo(a.x+a.w,a.y);c.lineTo(b.x+b.w,b.y);c.lineTo(b.x-b.w,b.y);c.fill()
+ }
  const r=p.loop
  if(r){
   const R=min(W*.34,H*.35)
@@ -449,16 +507,21 @@ export function drawLite(c,w,projection,p,W,H,id=0){
    c.strokeStyle=col;c.lineWidth=width;c.beginPath();c.arc(0,0,R,0,tau);c.stroke()
   }
   c.fillStyle='white';c.font='bold '+max(18,H*.05)+'px sans-serif';c.textAlign='center'
-  c.fillText(round(r.a*180/PI)+'°',0,0)
-  c.rotate(-r.a);sprite(c,id,1,0,R*.978,R*.37)
+  const turnAngle=r.axis?bankAngle(r,r.a):r.a
+  c.fillText(round(turnAngle*180/PI)+'°',0,0)
+  c.rotate(-turnAngle);sprite(c,id,r.axis?0:1,0,R*.978,R*.37)
  }else for(const o of w.loops){
   const s=-p.position.z
   if(o.s<s||o.s>s+335)continue
   const pt=(i,x)=>{
+   if(o.axis){
+    const [x0,y0,z0]=path(o,i*tau/90,x),q=projection(-z0)
+    return [q.x+x0*q.scale,q.y-(y0-o.y)*q.scale]
+   }
    const a=i*tau/90,z=o.s+o.R*sin(a),q=projection(z)
    return [q.x+(o.x+x)*q.scale,q.y-(o.y+o.R*(1-cos(a))-w.height(z))*q.scale]
   }
-  for(let j=0;j<45;j++){
+  for(let j=0;j<(o.axis?90:45);j++){
    const xy=[pt(j,-o.b),pt(j,o.b),pt(j+1,o.b),pt(j+1,-o.b)]
    c.fillStyle=j%5?'#1a3345':'#3cfad2';c.beginPath();c.moveTo(...xy[0]);for(let i=1;i<4;i++)c.lineTo(...xy[i])
    c.closePath();c.fill()

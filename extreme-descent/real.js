@@ -19,7 +19,7 @@ export const realCars = [
   {name:'Rolls-Royce Phantom VIII',type:'6.75 V12 twin turbo AT',color:'#181a2c',motor:'Touring sedan',
    mass:2690,hp:563,torque:900,drive:'RWD',width:2.018,length:5.77,height:1.646,
    radius:.38,wheelbase:3.552,track:1.69,rpm:6000,gears:8,drag:.89,
-   maxKmh:250,target100:5.3,gearKmh:[63,97,145,179,221,274,327,388],eff:.84,launchEff:.693},
+   maxKmh:250,target100:5.3,gearKmh:[63,97,145,179,221,274,327,388],eff:.84,launchEff:.71},
   // Mercedes India standard 220 km/h trim, EU kerb mass, 430 kW V8.
   // Electrical boost is transient and is not added to the engine power.
   // https://static.oneweb.mercedes-benz.com/css-oom-assets/en-ab/pdf/mercedes-amg-g-class-owners-manual-supplement-march-2025-1.pdf#page=51
@@ -27,7 +27,7 @@ export const realCars = [
   {name:'Mercedes-AMG G 63',type:'4.0 V8 twin turbo AT',color:'#41454a',motor:'Desert pickup',
    mass:2640,hp:577,torque:850,drive:'AWD',width:1.984,length:4.873,height:1.976,
    radius:.394,wheelbase:2.89,track:1.65,rpm:6500,gears:9,drag:1.46,
-   maxKmh:220,target100:4.4,gearKmh:[54,87,123,163,197,238,276,335,395],eff:.84,launchEff:.803},
+   maxKmh:220,target100:4.4,gearKmh:[54,87,123,163,197,238,276,335,395],eff:.84,launchEff:.781},
   // 2024 AX7L 4x4. The road test reports just over 11 s. 11.5 is an estimate.
   // The 155 km/h model target is a lower-confidence third-party figure.
   // https://auto.mahindra.com/on/demandware.static/-/Sites-amc-Library/default/dwe05c971f/thar-roxx/THAR-ROXX-Brochure-for-web.pdf#page=22
@@ -91,5 +91,12 @@ export const realCars = [
   {name:'4×4 Desert Buggy',type:'Long travel • turbo AWD',color:'#36ded1',motor:'Desert pickup',
    mass:1084,hp:286,torque:341,drive:'AWD',width:2.15,length:4.292,height:1.812,
    radius:.455,wheelbase:2.946,track:1.768,rpm:8100,gears:6,drag:1.31,
-   maxKmh:185,target100:4,gearKmh:[49,85,122,159,207,253],eff:.82,launchEff:.75098}
+   maxKmh:185,target100:4,gearKmh:[49,85,122,159,207,253],eff:.82,launchEff:.75098},
+  // Standard Cullinan. Published body, mass, engine and acceleration data:
+  // https://rolls-roycemotorcars-apac.com/pdf/Cullinan.pdf#page=19
+  // Effective gear rollouts, tyre radius, aero and suspension are estimates.
+  {name:'Rolls-Royce Cullinan',type:'6.75 V12 twin turbo SUV',color:'#293e50',motor:'Touring sedan',
+   mass:2660,hp:563,torque:850,drive:'AWD',width:2,length:5.341,height:1.835,
+   radius:.406,wheelbase:3.295,track:1.675,rpm:5900,gears:8,drag:1.14,
+   maxKmh:250,target100:5.2,gearKmh:[58,91,137,176,217,270,325,401],eff:.85,launchEff:.681}
 ]

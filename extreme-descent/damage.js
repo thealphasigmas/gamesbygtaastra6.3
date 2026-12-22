@@ -522,7 +522,9 @@ export class Damage {
           this.car.root.localToWorld(p.position.set(rand(.18)*width,.54*height,(this.midEngine&&!steam?.31:-.32)*length));
           p.userData.strength=steam?.39*severity:.63*severity;
           p.visible=true;p.userData.age=0;p.userData.life=1.25+rand(.4);
-          p.material.color.set(!steam&&severity>.69?0x353337:0xdadddf);
+          const fire=this.engine>.86&&this.body>.45&&this.puffs.length%3!==0&&Math.random()<.5;
+          if(fire){p.userData.life=.39;p.userData.strength=.95}
+          p.material.color.set(fire?0xff6618:!steam&&severity>.69?0x353337:0xdadddf);
           p.material.rotation=Math.random()*6;
         }
       }

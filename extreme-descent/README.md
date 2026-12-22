@@ -1,3 +1,33 @@
+# Extreme Descent V8 • THE SIGMAS
+
+Open **dist/index.html** directly in a recent browser. Everything needed for the game is bundled. Optional spoken directions depend on the device's installed voices and speech services. The hosted version keeps V7's save key. A downloaded copy, a different origin or another browser can have separate saves.
+
+## Play
+
+- Choose **Drive → Mountain passes**. Select the Rolls-Royce Cullinan, then try the 3 km Sahyadri Sprint or the 21 km Malshej Ghat. There are nine long routes of 20–30 km plus the sprint. The routes are fictional interpretations with continuous elevation and turns. They do not follow real GPS surveys.
+- Press M for tracks. **World tours** retains V7's stage-based routes and activities. **Classic tracks** has the shorter layouts. Free roam opens the existing basin. No AI traffic has been added.
+- WASD or arrows drive. S brakes, then engages reverse when held at rest. On mountain passes use the warning, suggested entry speed and map to anticipate hairpins. Slow before the turn and use a light throttle through it. The optional gravel lane is on the right and pays extra for distance driven. Use **Driving options** for spoken Hindi or English directions, weather, tyre pressure and ABS.
+- R rights the car. Backspace returns to the last checkpoint. F repairs when allowed. R retains damage, brake heat, wear and fuel. One life and daily runs end on recovery. Use Escape to pause, retry or see the **Damage scan**. The display shows modelled damage, disc temperature, coolant and the last uninterrupted stop from over 36 km/h.
+- Try the **Run** selector for 15 optional challenges. Avalanche and flood use moving pursuit fronts. Parking is a precision stop in the last 20 m. Daily uses a UTC date seed for rock placement. Endurance uses simplified wear and fuel. Time attack, Midnight and Hill climb add eight seconds per recovery or repair. Route-specific best times are local. The classic Normal brakes ghost remains available on classic tracks.
+- **Playground** opens the stunt park, crash lab, editor and earlier modes. Try Triple loop, Corkscrew, Wall ride or Broken bridge. The editor supports the new twist, bank and gap sections. Approach straight. Stunt loops and banked tracks use guided contact constraints with speed and load checks. The gate and multi-ramp courses require steering.
+- O opens panels, C switches views, F4 replays, Y reviews an impact, T shows telemetry. Replay also samples moving tour actors and rotor heat. Existing capture options include X for a photo and Z for video in supported browsers. Low quality and Lite are available in Settings. Lite uses 2D projection and sprites, with reduced camera and scenery detail.
+
+## Vehicles and measurements
+
+48 selectable vehicles including the Phantom VIII and the new AWD Cullinan. Refer to **real.js** for vehicle data sources and estimates. The original concepts have individual speed ceilings and braking packages. Downhill momentum can exceed the flat-road power limit. Pedal pressure, bias, tyre friction, damage and heat influence stopping. In the garage, compare a vehicle's 0–100 time and dry and wet 100–0 stopping distances.
+
+**performance.csv** contains stock fixed-step simulation results. Run **node measure.mjs > performance.csv** after installing dependencies to reproduce them. Maximum speed is the peak over 140 seconds on level ground. The brake test starts at 100 km/h on level ground with cool brakes, assisted steering and grip factors 1.0 and 0.76. It excludes human reaction time. Heat tests artificially repeat stops with retained heat. These are gameplay approximations. Never use the results as real-world braking guidance or a safety rating.
+
+The models are original procedural meshes, not manufacturer CAD or scanned 3D assets. Recorded visuals and sound are simulated. Mountain scenery uses repeated instanced assets and limited-distance geometry. Flood and slide effects are stylised. The component display is a schematic. No soft-body crash solver, full fluid physics or new multiplayer server is included.
+
+## Build and checks
+
+Install Node.js and run npm ci, npm run build and npm test. The output is dist/index.html. The new passes.test.mjs samples the route geometry, verifies finish triggers and runs scripted steering through the practice route in the Cullinan, Fortuner and Nano. The other long routes have been sampled without a full driving run through every challenge. braking.test.mjs checks cold and repeated stops. Regression coverage includes hinges, damage, lab launches, handling, classic routes, the editor and recovery. Browser checks used Chromium in Lite and software WebGL. Real-device frame rates depend on hardware.
+
+V7.md describes legacy tours. Older V6 documentation follows for compatibility.
+
+---
+
 # Extreme Descent V6 • THE SIGMAS
 
 Open dist/index.html in a current desktop browser. The standalone HTML has the same game, including the models, sounds, typefaces and menus. No asset server or login is required for offline play. Use WebGL 2 and hardware acceleration for the full cabin and 3D views.

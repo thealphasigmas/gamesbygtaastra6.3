@@ -15,7 +15,7 @@ This is the maintenance brief for the five interactive projects indexed at [the 
 ## Keep the public build and source distinct
 
 - [`docs/index.html`](./docs/index.html) is the public launcher. Its child folders are static browser snapshots. A change to project source is not automatically a change to its Pages copy; inspect both before describing a release.
-- The public Extreme Descent link is V6. Do not attribute behavior, tests, routes or modes from an unrelated build to this URL.
+- The Extreme Descent Pages build is V8. Keep `docs/extreme-descent/index.html` identical to `extreme-descent/dist/index.html` when publishing updates. Do not attribute behavior, tests, routes or modes from an unrelated build to this URL.
 - The Beyond Infinity loading fallback in [the published HTML](./docs/beyond-infinity/index.html) uses a root-relative `/?safe=1` target. On GitHub Pages that can escape the repo path. The [repo-scoped compatibility URL](https://thealphasigmas.github.io/gamesbygtaastra6.3/beyond-infinity/?safe=1) avoids that link problem. Do not imply that worker-backed services are present in a static export.
 - Treat sampled vehicle dynamics, railway alignment, product specs, and space reconstructions as approximations. Keep map, audio, model and third-party credits with their assets; an embedded credit is not a blanket commercial grant.
 

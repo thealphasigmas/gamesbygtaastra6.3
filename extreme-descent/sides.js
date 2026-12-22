@@ -7,7 +7,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export function sides(car,spec,index,cut){
   const {a,b,arch,step,rz,waist,sport,muscle,pickup,open,roofWidth,width,flank,shoulder,base}=car.model;
   const {height:H,radius:R}=spec;
-  const buggy=index===45||index===46, limo=index===44, luxury=limo||index===33||index===43;
+  const buggy=index===45||index===46, limo=index===44, luxury=limo||index===47||index===33||index===43;
   const four=!sport&&!muscle&&!pickup&&!open&&![8,16,18,25,26,28].includes(index);
   const pillar=T.MathUtils.lerp(rz[1],rz[2],sport||open?.92:muscle?.68:.46);
   const start=Math.max(rz[0]+.153,-b+arch+.066);
@@ -18,14 +18,14 @@ export function sides(car,spec,index,cut){
   const upholstery=new T.MeshStandardMaterial({name:'Door lining',vertexColors:true,roughness:.54,metalness:.16,side:T.DoubleSide});
   const trim=luxury?0x34271f:index===42?0x403938:0x1b2028, black=0x080b11, metal=0xadb6c3;
   const inset=({33:0x955d37,38:0xb4a494,39:0x656669,40:0x525a65,41:0x465053,
-    42:0x9b7a5e,43:0xcea780,44:0xc9ac89,45:0x733e29,46:0x297c81})[index]||0x3e4855;
+    42:0x9b7a5e,43:0xcea780,44:0xc9ac89,45:0x733e29,46:0x297c81,47:0xb47a53})[index]||0x3e4855;
   car.sidePanels=[];
   for(const side of [-1,1]){
     for(let row=0;row<(four?2:1);row++){
       const id=(row?'r':'f')+(side<0?'l':'r');
       const front=row?(limo?1.2:split+.028):start;
       const rear=row?Math.min(rz[3]-.12,b-.093):limo?-.30:split-.014;
-      const reverse=row&&index===33; // coach doors
+      const reverse=row&&(index===33||index===47); // coach doors
       const pivotZ=reverse?Math.min(rear,b-arch+.12):front;
       const origin=[side*(width(pivotZ)*.948),bottom+.18,pivotZ];
       const angle=side*(reverse?-1.21:row?1.08:sport?1.12:1.2);

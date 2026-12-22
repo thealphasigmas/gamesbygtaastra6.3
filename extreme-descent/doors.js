@@ -1,3 +1,4 @@
+import {coachwork} from './coachwork.js'
 import * as T from 'three'
 import {initHinges,swingHinge} from './hinges.js'
 import {sides} from './sides.js'
@@ -82,6 +83,7 @@ export function equip(car,spec,index){
  const list=Object.values(car.hinges)
  for(const mesh of body)rebuild(mesh,list)
  initHinges(car)
+ coachwork(car,spec,index)
  car.root.updateMatrixWorld(true)
  return car
 }

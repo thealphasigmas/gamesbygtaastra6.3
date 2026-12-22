@@ -17,6 +17,7 @@ const align=(x,y,amount)=>x+clamp(y-x,-amount,amount)
 // compliant springs with controlled rebound. Short track cars stop sooner
 // on tarmac and bottom earlier. Price itself is not a physical parameter.
 const calibrations={
+ 'Rolls-Royce Cullinan': [1.37,.55,.86,161,1.035,.955,1.06,.316,.388,.524,1.06,1.13],
  'Toyota Fortuner':        [1.56,.51,.74,157,.945,.96,.94,.220,.403,.535,1.07,1.10],
  'Rolls-Royce Phantom VIII':[1.39,.55,.84,119,1.09,.91,1.04,.256,.373,.518,1.05,1.02],
  'Mercedes-AMG G 63':      [1.78,.62,.80,146,1.03,.97,1.09,.284,.400,.532,1.10,1.06],
@@ -107,7 +108,7 @@ export class Physics {
    this.command=this.spin=this.steer=this.slip=this.gForce=this.distance=this.lock=this.reverseTime=this.delay=0
    this.gear=1; this.rpm=850; this.grounded=true;this.throttle=0;this.stopping=false
    this.suspension.fill(0); this.wheelSpins.fill(0);this.wheelSpeed.fill(0)
-   this.temperature=88;this.lastShock=0
+   this.temperature=88;this.lastShock=0;this.rotor=24;this.pressure=0;this.fade=0;this.tyreWear=0;this.fuel=1;this.clutchHeat=0
    this.loop=null;this.lastContact=null;this.turnTime=0;this.turnSign=0
    this.roadGrip=1;this.lateralG=0;this.longitudinalG=0
    this.loads=[0,0,0,0]
@@ -116,7 +117,7 @@ export class Physics {
  // estimation. Contact height always uses the actual surface.
  normal(x,s){
    const w=this.world
-   if(w.roam||w.branchAt?.(x,s)){
+   if(w.pass||w.roam||w.branchAt?.(x,s)){
      // A free-roam vehicle can approach a berm or ramp in any direction.
      // Use the same 2-D surface as the skid marks, scenery and reset code.
      const dx=(w.ground(x-.13,s)-w.ground(x+.13,s))/.26
@@ -158,9 +159,10 @@ export class Physics {
    this.omega.addScaledVector(impactDelta.applyQuaternion(this.quaternion),impulse)
    return impulse
  }
- impact(depth,friction,restitution,kind="ground"){
+ impact(depth,friction,restitution,kind="ground",motion=null){
    const v=this.velocity, o=this.omega
    pv.crossVectors(o,r).add(v)
+   if(motion)pv.sub(motion)
    const speed=-pv.dot(n)
    // Separate overlapping geometry without adding kinetic energy.
    this.com.addScaledVector(n,min(depth,.65)*.77)
@@ -176,6 +178,7 @@ export class Physics {
    // Friction acts on slip AFTER the normal impulse. The cap prevents
    // glancing impacts from removing all of the velocity along the barrier.
    pv.crossVectors(o,r).add(v)
+   if(motion)pv.sub(motion)
    tangentDir.copy(n).multiplyScalar(pv.dot(n)).sub(pv)
    const slip=tangentDir.length()
    if(slip>1e-6)this.impulse(tangentDir.divideScalar(slip),slip,friction*normalImpulse)
@@ -191,6 +194,18 @@ export class Physics {
    const {length:l,width:ww,height:h}=this.spec
    const t=ww*.484, k=l*.493, hw=h*.34
    point.copy(c).addScaledVector(fw,this.cz).addScaledVector(up,h*.46-this.cg)
+   if(w.pass){
+     const track=w.locate(point.x,point.z),side=sign(track.q)
+     const edge=side<0?w.width*.5:track.edge
+     n.set(-side*track.cs,0,-side*track.sn).normalize()
+     const rr=n.dot(right),rf=n.dot(fw)
+     const depth=abs(track.q)+t*abs(rr)+k*abs(rf)+hw*abs(n.dot(up))-edge+.23
+     if(depth>0){
+       r.copy(point).sub(c).addScaledVector(fw,-k*clamp(rf*12,-1,1)).addScaledVector(right,-t*clamp(rr*12,-1,1))
+       r.y=clamp(r.y-.12*h,-.25*h,.22*h)
+       this.impact(depth,.13,.14,'guardrail')
+     }
+   }
    const rx=t*abs(right.x)+k*abs(fw.x)+hw*abs(up.x)
    const rz=t*abs(right.z)+k*abs(fw.z)+hw*abs(up.z)
    const ry=t*abs(right.y)+k*abs(fw.y)+hw*abs(up.y)
@@ -268,7 +283,7 @@ export class Physics {
      r.copy(point).sub(c).addScaledVector(n,normalOffset)
      r.x+=sideX*lateralOffset;r.z+=sideZ*lateralOffset
      r.y=clamp(c.y-h*.077*up.y,ob.y,ob.y+ob.h)-c.y
-     this.impact(penetration,.32,.16,ob.kind||"barrier")
+     this.impact(penetration,.32,.16,ob.kind||"barrier",ob.motion)
    }
  }
  step(dt,i,d){
@@ -291,6 +306,10 @@ export class Physics {
    const speed=v.dot(fw), lat=v.dot(right), ab=abs(speed)
    const sim=i.assist==='Simulation', easy=i.assist==='Beginner'
    const gravity=i.gravity??9.81
+   const performance=this.setup.grip>1.1
+   const heavy=m>1900
+   const fadeStart=performance?510:heavy?370:345
+   this.fade=.52*clamp((this.rotor-fadeStart)/330,0,1)
    let gas=+i.throttle||0, brake=+i.brake||0
    if(i.manual){
      if(i.shift)this.gear=clamp(this.gear+i.shift,-1,c.gears)
@@ -308,7 +327,10 @@ export class Physics {
    // Brake override prevents fighting pedals during a quick W/S change.
    // Release torque immediately on lift. Ease digital throttle engagement.
    if(brake>.08)gas=0
-   this.command=min(gas,this.command+dt*7)
+   this.command=min(gas,this.command+dt*(c.gearKmh?7:clamp(4.7+c.hp/m*6,4.8,8.5)))
+   if(i.coast||this.fuel<=0)this.command=0
+   this.pressure=align(this.pressure,brake,dt*(brake<this.pressure?24:(performance?16:heavy?8.4:10.8)*(1-this.fade)))
+   brake=this.pressure
    gas=this.command
    this.stopping=!!(brake||i.handbrake);this.throttle=gas
    const vmax=this.gear===-1?min(13.6,.86*this.redlines[0]):this.redlines[max(0,this.gear-1)]
@@ -317,6 +339,7 @@ export class Physics {
    this.rpm=lerp(this.rpm,clamp(c.rpm*ratio,840,c.rpm*1.03),.18)
    const torqueFactor=.76+.32*Math.sin(Math.PI*(clamp(ratio,0,1)-.18))
    let engineForce=c.hp*745.7*(i.power??1)*.89*torqueFactor/(m*vmax)
+   if(c.limit)engineForce*=clamp((c.limit-ab*3.6)/3,0,1)
    if(c.gearKmh){
      // Reference powertrains: the gear's rollout fixes the wheel force at a
      // given crank torque. Bound it by available power at the current RPM.
@@ -326,7 +349,7 @@ export class Physics {
      const lowEnd=c.rpm>6000&&c.hp<120?.70:.84
      const torqueCurve=lerp(lowEnd,1,clamp((ratio-.25)/.28,0,1))
      const crankTorque=min(c.torque*torqueCurve,c.hp*745.7/(omegaMax*max(ratio,.08)))
-     const governor=clamp((c.maxKmh-ab*3.6)*6,0,1)
+     const governor=clamp((c.maxKmh-ab*3.6)/.78,0,1)
      // Effective low-gear torque delivery includes transient clutch and
      // converter losses. In taller gears the driveline approaches lock-up.
      const lockUp=clamp((this.gear-3)/2,0,1)
@@ -344,7 +367,7 @@ export class Physics {
    const drive=clutch||ratio>1||d.engine>.96 ? 0: sign(this.gear)*(this.gear<0?min(4.75,engineForce):engineForce)*gas*powerFactor*(1-d.engine)* (this.lock>.08?.16:1)
    // Closed-throttle compression falls as the automatic shifts up and
    // disengages at walking pace, while rolling resistance still slows the car.
-   const engineBrake=clutch?0:(1-gas)*min(ab*.52,(.26+min(1.12,ratio)*1.12)*(.58+.42*this.redlines[0]/vmax))
+   const engineBrake=clutch||i.coast?0:(1-gas)*min(ab*.52,(.26+min(1.12,ratio)*1.12)*(.58+.42*this.redlines[0]/vmax))
    // High speed steering is deliberately progressive on digital input.
    const cfg=this.setup
    const high=clamp((ab-8)/24,0,1)
@@ -356,7 +379,7 @@ export class Physics {
    let target=-(i.steer||0)*maxSteer*cfg.steer*(1+cfg.lowRack*clamp(1-ab/13,0,1))
    // Only Beginner may follow a road. Assisted applies yaw damping below
    // but has no target heading or lane correction.
-   if(!w.roam&&easy&&!w.branchAt?.(p.x,s)&&ab>3&&speed>0&&up.y>.4&&!i.handbrake){
+   if(!w.roam&&!w.pass&&easy&&!w.branchAt?.(p.x,s)&&ab>3&&speed>0&&up.y>.4&&!i.handbrake){
      const offset=p.x-w.center(s), horizon=clamp(ab*.80,6,85)
      const tangent=(w.center(s+horizon)-w.center(s))/horizon
      const desired=atan(tangent-clamp(offset*.029,-.22,.22))
@@ -377,7 +400,7 @@ export class Physics {
    acceleration.copy(v).multiplyScalar(-drag); acceleration.y-=gravity
    if(this.grounded&&up.y>.3)acceleration.addScaledVector(up,-speed*speed*(h<1.35?.00074:.00013))
    torque.set(0,0,0)
-   let grounded=0,slip=0,holdingGrip=0,gripSum=0
+   let discWork=0,grounded=0,slip=0,holdingGrip=0,gripSum=0
    // Per-wheel spring rate divided by the sprung mass of that corner.
    // Angular frequency squared is k/m. Critical damping per kg is 2√(k/m).
    const stiffness=(i.stiffness??1)*(Math.PI*2*cfg.springHz)**2
@@ -449,9 +472,13 @@ export class Physics {
        // Load sensitivity matters in corners. The outside tyre gains less
        // than the unloading inside tyre loses, particularly on loose ground.
        const sensitivity=clamp((load/(9.81*weight)-1)*.105,-.07,.19)
-       const limit=load*this.mu*surface*(1-sensitivity)*(bare?.16:1-damage*.5)
+       const brakeGrip=1+brake*((c.brakePackage??1)-1)
+       const limit=load*this.mu*brakeGrip*surface*(1-this.tyreWear*.25)*(i.tyrePressure?1-.24*abs(1-i.tyrePressure):1)*(1-sensitivity)*(bare?.16:1-damage*.5)
        const hand=i.handbrake&&!front
-       const brakeForce=brake*(i.braking??1)*cfg.braking*(1-d.brakes*.82)*(front?3.83:2.19)
+       // Front bias increases with forward load transfer. ABS preserves lateral grip.
+       const bias=clamp(cfg.front+.11+.35*cg/wb+.16*(this.loads[0]+this.loads[1]-cfg.front),.56,.78)
+       const brakeForce=brake*brakeGrip*(i.braking??1)*cfg.braking*(1-d.brakes*.82)*(1-this.fade)*6.14*(front?bias:1-bias)
+       discWork+=min(brakeForce,limit)*abs(long)
        if(hand||brakeForce)holdingGrip+=min(limit,hand?7:brakeForce)
        // Split available axle torque equally while allowing the outside
        // wheel to cover more ground. Damaged tyres retain only rim grip.
@@ -462,7 +489,7 @@ export class Physics {
        let fy=clamp(-load*cfg.casing*(front?13.15:15.2)*slipAngle,-abs(side)*13,abs(side)*13)
        let fx=demand-sign(long)*resistance
        if(hand)fy*=.11
-       if(sim&&brakeForce>limit)fy*=.32
+       if((i.abs===false||sim&&i.abs!==true)&&brakeForce>limit)fy*=.32
        if(!sim&&!hand&&(gas>0&&driven||brake>.01)){
          const available=sqrt(max((brake>.01?.25:.02)*limit*limit,limit*limit-fy*fy))
          fx=clamp(fx,-available,available)
@@ -471,7 +498,7 @@ export class Physics {
        const fraction=limit/max(.001,traction)
        if(fraction<1){fx*=fraction;fy*=fraction}
        const spinning=max(0,abs(demand)-limit)*sign(demand)
-       rotation=hand||sim&&brakeForce>limit?0:long+(sim?3:.6)*spinning
+       rotation=hand||(i.abs===false||sim&&i.abs!==true)&&brakeForce>limit?0:long+(sim?3:.6)*spinning
        if(load>0)slip=max(slip,abs(slipAngle)*min(1,abs(side)) * 2.4, hand?ab*.07:0, abs(rotation-long)*.113)
        a.copy(n).multiplyScalar(load).addScaledVector(longitudinal,fx).addScaledVector(lateral,fy)
        acceleration.add(a)
@@ -486,6 +513,14 @@ export class Physics {
      this.wheelSpeed[j]=rotation
      this.wheelSpins[j]-=rotation*dt/rad
    }
+   // Kinetic work divided by effective thermal capacity of the four discs.
+   const capacity=(performance?24500:heavy?25800:15300)*Math.pow(m/(heavy?2250:1350),.42)
+   this.rotor=clamp(this.rotor+dt*(discWork*m*.9/capacity-(this.rotor-24)*(.005+ab*(performance?.00055:.00036))),24,980)
+   if(i.endurance){
+    this.tyreWear=min(1,this.tyreWear+dt*ab*(.000009+.000075*min(2,slip)))
+    this.fuel=max(0,this.fuel-dt*(.00008+.00084*gas*c.hp/330))
+   }
+   this.clutchHeat=clamp(this.clutchHeat+dt*((clutch&&gas>.3?.18:0)-.045),0,1)
    this.spin-=speed*dt/rad
    this.grounded=grounded>0
    if(grounded)this.roadGrip=gripSum/grounded

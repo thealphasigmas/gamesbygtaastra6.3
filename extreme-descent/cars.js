@@ -41,6 +41,12 @@ export const cars=[
   ['Tifone LM','Endurance racer','#d7ed45',1082,749,'RWD',2.07,4.91,1.105,.34,2.90,1.732,9680,6,1.004,0]
 ].map(([name,type,color,mass,hp,drive,width,length,height,radius,wheelbase,track,rpm,gears,drag,sound],i,all)=>({name,type,color,mass,hp,drive,width,length,height,radius,wheelbase,track,rpm,gears,drag,motor:all[sound??i][1]}));
 
+// Flat-road governed speeds for the original concepts. Downhill coasting is unrestricted.
+const limits=[334,206,407,251,312,222,178,305,147,163,191,179,196,148,281,270,228,225,155,252,183,246,226,255,216,232,276,271,251,388,332,310]
+// Tyre compound and brake package for each concept in roster order.
+// Changes longitudinal grip under braking independently of cornering.
+const packages=[1.025,.974,1.045,1.016,.964,.93,.976,1.018,.93,.946,1.012,.97,1.006,.955,1.029,1.014,.99,.97,.909,1.026,.985,1.008,.944,1.019,.978,.896,1.026,.962,1.034,1.054,1.009,1.081]
+cars.forEach((c,i)=>{c.limit=limits[i];c.brakePackage=packages[i]})
 cars.push(...realCars);
 
 // Batch the coachwork by finish. Each part has its own pivot so impacts can detach it.
@@ -94,7 +100,7 @@ function batch(group){
   function finish(){
     for(const [m,gs] of chunks){
       const q=new T.Mesh(gs.length===1?gs[0]:mergeGeometries(gs),m);
-      q.castShadow=!m.transparent;q.receiveShadow=false;q.name=m.name;
+      q.castShadow=!m.transparent;q.receiveShadow=!m.transparent;q.name=m.name;
       group.add(q);
     }
     chunks.clear();
@@ -105,37 +111,62 @@ function batch(group){
 export function createCar(index=0,color){
   const c=cars[index], {width:W,length:L,height:H,radius:R,track:track,wheelbase:wb}=c;
   const is=(...ids)=>ids.includes(index);
-  const real=index>=32, toyota=index===32,phantom=index===33,gClass=index===34,
+  const real=index>=32, toyota=index===32,cullinan=index===47,phantom=index===33||cullinan,gClass=index===34,
     roxx=index===35,swift=index===36,scorpio=index===37,
     nano=index===38,alto=index===39,wagon=index===40,creta=index===41,
     innova=index===42,range=index===43,limousine=index===44,buggy=is(45,46),desert=index===46;
-  const a=W*.5,d=L*.5,b=wb*.5, pickup=is(5,20,21,22), truck=pickup||is(1,13,18,19,32,34,35,37,41,42,43,45,46),
+  const a=W*.5,d=L*.5,b=wb*.5, pickup=is(5,20,21,22), truck=pickup||is(1,13,18,19,32,34,35,37,41,42,43,45,46,47),
     hatch=is(3,6,8,11,12,13,14,16,17,36,38,39,40), sport=is(0,2,29,30,31), muscle=is(4,27),
     classic=is(18,25,27,28), open=is(15,24,45,46), utility=is(11,12,13,18,20), rally=is(16,28),
     economy=is(6,8,9,10,11,12,13,17,18,20), contrast=is(12,16,17,18,21,27,28,29,31,35,36,40,41,43,46);
   const root=new T.Group(), wheels=[],parts=[];
   root.name=c.name;
   const mat=(name,color,roughness=.4,metalness=.2,emissive=0,emissiveIntensity=0)=>new T.MeshStandardMaterial({name,color,roughness,metalness,emissive,emissiveIntensity,side:T.DoubleSide});
-  const paint=new T.MeshPhysicalMaterial({name:'Paint',color:color||c.color,metalness:.53,roughness:.19,clearcoat:1,clearcoatRoughness:.088,specularIntensity:1,envMapIntensity:1.42,side:T.DoubleSide});
+  const paint=new T.MeshPhysicalMaterial({name:'Paint',color:color||c.color,metalness:.34,roughness:.266,clearcoat:1,clearcoatRoughness:.125,specularIntensity:1,envMapIntensity:1.21,side:T.DoubleSide});
   const trim=mat('Carbon',0x151922,.36,.28), gap=mat('Recess',0x050609,.75,.08), alloy=mat('Alloy',0xb4bdc3,.24,.78), dark=mat('Gunmetal',0x404853,.24,.66);
-  const rubber=mat('Rubber',0x19191b,.83,.03), disc=mat('Disc',0x62646b,.48,.54), red=mat('Caliper',0xe52915,.32,.36);
+  const hotDisc=mat('Rotor',0x62646b,.48,.54,0xf33a07,0);
+  const rubber=mat('Rubber',0x121419,.69,.042), disc=mat('Disc',0x62646b,.48,.54), red=mat('Caliper',0xe52915,.32,.36);
+  red.emissive.setHex(0xc31408);red.emissiveIntensity=.62;
   // Tinted cabin glazing lets the seats and far pillars show through the reflected sky.
-  const glass=mat('Glass',0x102633,.09,.36);
-  Object.assign(glass,{transparent:true,opacity:limousine?.9:range?.79:buggy?.48:.61,depthWrite:false,forceSinglePass:true,envMapIntensity:1.73});
+  const glass=mat('Glass',0x13202a,.115,.32);
+  Object.assign(glass,{transparent:true,opacity:limousine?.9:range?.79:buggy?.48:.61,depthWrite:false,forceSinglePass:true,envMapIntensity:2.08});
   alloy.envMapIntensity=1.45;dark.envMapIntensity=1.23;
   const leather=mat('Leather',limousine?0xc79a69:range?0xb98c6b:nano?0xa99574:wagon?0x493933:innova?0x993b1e:creta?0x9b9183:buggy?0x282b31:phantom?0xb57b53:gClass?0x7e2520:toyota?0x61433b:sport?0x722219:0x39424e,.61,.035);
-  const lamp=mat('Lens',0x7e0b0c,.127,.38,0x580600,.27);
-  const roof=phantom?alloy:is(9,16,28)?mat('Roof',index===9?0xffbc00:0xf0eee6,.216,.3):(sport||contrast?trim:paint);
+  const lamp=mat('Lens',0x97070d,.085,.51,0x580600,.27);
+  const roof=cullinan?paint:phantom?alloy:is(9,16,28)?mat('Roof',index===9?0xffbc00:0xf0eee6,.216,.3):(sport||contrast?trim:paint);
   const screen=mat('Windscreen',0x19384a,.079,.22);
-  screen.transparent=true;screen.opacity=.197;screen.depthWrite=false;screen.forceSinglePass=true;
+  screen.envMapIntensity=1.49
+  glass.onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+     float glancing=1.-abs(dot(normal,normalize(vViewPosition)));
+     diffuseColor.a=mix(diffuseColor.a,.95,glancing*glancing);
+     vec3 reflected=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+     float skyBand=smoothstep(.075,.51,reflected.y);
+     outgoingLight+=vec3(.034,.058,.067)*glancing+vec3(.048,.078,.108)*skyBand*clamp(length(outgoingLight)*6.,0.,1.);
+     diffuseColor.a=mix(diffuseColor.a,.92,.31*skyBand);
+     #include <opaque_fragment>`)
+  }
+  screen.transparent=true;screen.opacity=.395;screen.depthWrite=false;screen.forceSinglePass=true;
   const brakes=mat('Brakes',0xf00802,.18,.2,0xff0901,.83),lights=mat('Lights',0xf1faff,.16,.23,0xd5edff,.65);
   const indicators=mat('Indicators',0xfb5709,.2,.25,0xff5500,0),reverse=mat('Reverse',0xadb6ba,.2,.25,0xffffff,0);
+  // Fine prismatic facets fade at distance, avoiding flicker in the chase camera.
+  for(const lens of [lamp,brakes,lights,indicators,reverse])lens.onBeforeCompile=s=>{
+    s.vertexShader='varying vec3 lensPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlensPos=position;')
+    s.fragmentShader='varying vec3 lensPos;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+      vec2 cell=lensPos.xy*vec2(29.,47.);
+      float visibleFacet=1.-smoothstep(.29,.91,length(fwidth(cell)));
+      vec2 uv=fract(cell)-.5;
+      float diamond=1.-smoothstep(.14,.66,abs(uv.x)+abs(uv.y));
+      outgoingLight*=1.+visibleFacet*(diamond*.89-.31);
+      outgoingLight+=.1*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
+      #include <opaque_fragment>`)
+  }
   const {box,line,put,curve,finish}=batch(root);
   function part(name,x,y,z,detach=true){
     const p=new T.Group();p.name=name;p.position.set(x,y,z);root.add(p);if(detach)parts.push(p);
     return p;
   }
-  const step=buggy?R*.78:range?.275:innova?.195:creta?.198:index===22?.529:pickup?.29:utility?.203:truck?.248:rally?.214:sport?.113:open?.139:.156, arch=R+(truck?.123:rally?.105:.066), tw=(W-track)*(buggy?1.23:.911);
+  const step=cullinan?.264:buggy?R*.78:range?.275:innova?.195:creta?.198:index===22?.529:pickup?.29:utility?.203:truck?.248:rally?.214:sport?.113:open?.139:.156, arch=R+(truck?.123:rally?.105:.066), tw=(W-track)*(buggy?1.23:.911);
   // Lower silhouette, shoulder, cowl, roof and rear deck stations.
   const [nose,waist,tail,cowl,r1,r2,back,roofWidth]=[
     [.425,.685,.682,-.541,-.077,.258,.714,.645],
@@ -184,7 +215,8 @@ export function createCar(index=0,color){
     [.621,.667,.645,-.418,-.196,.779,.901,.814],
     [.585,.667,.626,-.536,-.292,.549,.75,.79],
     [.40,.494,.515,-.473,-.194,.451,.632,.662],
-    [.428,.534,.517,-.449,-.16,.415,.639,.716]
+    [.428,.534,.517,-.449,-.16,.415,.639,.716],
+    [.602,.654,.638,-.414,-.156,.793,.937,.821]
   ][index];
   const lerp=T.MathUtils.lerp, smooth=(x,u,v)=>T.MathUtils.smoothstep(x,u,v);
   const width=z=>a*(1-(gClass||roxx?.031:sport?.131:.081)*smooth(-z/d,.786,1)-(gClass||roxx?.016:.066)*smooth(z/d,.84,1)-(gClass||roxx?.005:sport?.073:.039)*Math.pow(Math.cos(Math.min(1,Math.abs(z)/b)*pi/2),2));
@@ -633,7 +665,7 @@ export function createCar(index=0,color){
       }
     }
     const f=-d,r=d, upper=belt(f),lower=step+.15;
-    if(index>=38){
+    if(index>=38&&!cullinan){
       const name=['NANO','ALTO','WAGON R','CRETA','INNOVA','RANGE ROVER','REGENT','DUNE','RAID'][index-38];
       const lamps=mat('Graphite lens',0x1d2633,.113,.512);
       const bright=mat('Chrome bezel',0xe6edf4,.167,.839);
@@ -941,6 +973,14 @@ export function createCar(index=0,color){
       for(const sign of [-1,1])line(alloy,[0,upper+.108,f-.062],[sign*.039,upper+.147,f+.014],.013);
       emblem('rr',0,base(d)-.121,d+.053,.086);
       box(alloy,0,base(d)-.203,d+.031,1.214,.026,.047);
+      if(cullinan){
+       box(roof,0,H-.042,rz[2]+.045,a*1.55,.052,.192,.019)
+       box(brakes,0,H-.06,rz[2]+.145,.413,.016,.013)
+       for(const u of [-1,1]){
+        line(alloy,[u*a*.91,step+.015,-b+.395],[u*a*.91,step+.015,b-.395],.021)
+        box(lamp,u*a*.778,base(d)-.143,d+.058,.148,.278,.037,.019)
+       }
+      }
     }else if(blunt){
       if(gClass){
         box(trim,0,upper-.182,f-.041,.986,.354,.063,.026);
@@ -1085,7 +1125,7 @@ export function createCar(index=0,color){
       box(trim,s*fw*.942,step+.101,-d-.041,.029,.14,.075,.012,0,0,-s*.224);
       box(trim,s*fw*.531,step+.114,-d-.039,.041,.152,.093,.015,0,0,s*.281);
     }
-    if(!truck){
+    if(!truck&&!sport){
       const f0=s*fw*.957;
       line(gap,[f0,fy+.014,-d],[s*.934*a,fy+.085,-d+.218],.008);
       line(indicators,[s*a*.974,step+.14,-b+arch+.057],[s*a*.974,step+.14,-b+arch+.154],.007);
@@ -1102,8 +1142,8 @@ export function createCar(index=0,color){
       rear.put(dark,new T.TorusGeometry(.049,.005,5,24),x,-.021,.165);
     }
     rear.box(brakes,s*.814*rw,.061,.075,rw*.179,.016,.02,.006);
-    front.box(trim,s*fw*.759,.035,-.014,fw*.358,.139,.114,.025);
-    if(!truck)for(let j=0;j<3;j++)front.box(dark,s*.759*fw,j*.035,-.076,fw*.29,.012,.024);
+    if(!sport)front.box(trim,s*fw*.759,.035,-.014,fw*.358,.139,.114,.025);
+    if(!truck&&!sport)for(let j=0;j<3;j++)front.box(dark,s*.759*fw,j*.035,-.076,fw*.29,.012,.024);
     if(truck||muscle||classic||index===24){
       for(let j=0;j<(muscle?2:1);j++){
         const x=s*fw*(.802-j*.179);
@@ -1111,13 +1151,13 @@ export function createCar(index=0,color){
         line(glass,[x,fy,-d-.072],[x,fy,-d-.08],.062,20);
         put(lights,new T.TorusGeometry(.058,.01,6,24),x,fy,-d-.081);
       }
-    }else{
+    }else if(!sport){
       box(gap,s*fw*.696,fy,-d-.008,fw*.493,.103,.059,.023,0,0,s*.077);
       for(let j=0;j<3;j++)box(lights,s*fw*(.63+.098*j),fy-.011,-d-.042,.062,.03,.014,.006);
       line(lights,[s*.459*fw,fy-.045,-d-.043],[s*.584*fw,fy+.023,-d-.043],.013);
       line(lights,[s*.584*fw,fy+.023,-d-.043],[s*.898*fw,fy+.045,-d-.043],.012);
     }
-    box(indicators,s*fw*.918,fy-.02,-d-.043,.024,.023,.014);
+    if(!sport)box(indicators,s*fw*.918,fy-.02,-d-.043,.024,.023,.014);
     box(reverse,s*rw*.558,ry-.035,d+.039,.094,.013,.011);
     box(indicators,s*rw*.866,ry-.029,d+.039,.11,.014,.011);
     if(classic||is(15,24,26,30)){
@@ -1320,7 +1360,7 @@ export function createCar(index=0,color){
         const recess=(1-smooth(side,.549,.92))*(1-t);
         const shoulderShade=.13*Math.exp(-(((y-belt(z)+.21)/.109)**2))*smooth(side,.76,.95);
         const seam=.22*Math.exp(-(((y-step-.125)/.049)**2));
-        shade=1-.204*low-.215*under-.149*wheelAO-.243*recess-shoulderShade-seam;
+        shade=1-.28*low-.235*under-.218*wheelAO-.29*recess-shoulderShade*1.24-seam;
       }
       const q=Math.max(36,Math.min(255,Math.round(shade*255)));
       tone[i*3]=tone[i*3+1]=tone[i*3+2]=q;
@@ -1334,18 +1374,18 @@ export function createCar(index=0,color){
   }
   // Wheel centres are suspension pivots. Lathed tyre sections retain grooves across
   // the crown, shoulders and sidewall, independently of the rim design.
-  const spoke=mat('Machined metal',0xffffff,.255,.72),tyre=mat('Tread',0xffffff,.796,.018);
+  const spoke=mat('Machined metal',0xffffff,.235,.79),tyre=mat('Tread',0xffffff,.691,.015);
   spoke.vertexColors=tyre.vertexColors=true;spoke.envMapIntensity=1.31;
   for(const zz of [-b,b])for(const s of [-1,1]){
     const wheel=part((zz<0?'Front ':'Rear ')+(s<0?'left wheel':'right wheel'),s*track*.5,R,zz,false);
     wheels.push(wheel);
-    const rimR=R*(real?[.595,.73,.677,.603,.652,.591,.561,.598,.59,.624,.619,.706,.674,.504,.488][index-32]:truck?.568:sport?.794:hatch?.681:.751), t=tw*.5, out=s*t;
+    const rimR=R*(real?[.595,.73,.677,.603,.652,.591,.561,.598,.59,.624,.619,.706,.674,.504,.488,.69][index-32]:truck?.568:sport?.794:hatch?.681:.751), t=tw*.5, out=s*t;
     const w=batch(wheel);
     const tyreProfile=[[-.93,rimR],[-1,.885*R],[-.982,.933*R],[-.94,.97*R],[-.81,R]];
     for(const k of [-.46,0,.46])tyreProfile.push([k-.049,R],[k-.038,R-.01],[k+.038,R-.01],[k+.049,R]);
-    tyreProfile.push([.81,R],[.94,.97*R],[.982,.933*R],[1,.89*R],[.986,lerp(rimR,R,.326)],[.95,rimR]);
-    w.put(rubber,surface(Array.from({length:41},(_,i)=>{
-      const th=i*2*pi/40;
+    tyreProfile.push([.81,R],[.94,.97*R],[.982,.933*R],[.998,.912*R],[1,.89*R],[.995,lerp(rimR,R,.39)],[.978,lerp(rimR,R,.17)],[.963,rimR]);
+    w.put(rubber,surface(Array.from({length:57},(_,i)=>{
+      const th=i*2*pi/56;
       return tyreProfile.map(([x,r])=>[out*x,Math.cos(th)*r,Math.sin(th)*r]);
     })));
     // Alternating shoulder cuts wrap onto the tread and sidewall.
@@ -1364,18 +1404,51 @@ export function createCar(index=0,color){
       w.box(rubber,0,Math.cos(th)*R,Math.sin(th)*R,tw*.949,.021,.066,0,th);
     }
     const rot=new T.Quaternion().setFromAxisAngle(V(0,1,0),pi/2);
-    w.put(alloy,new T.TorusGeometry(rimR,.009,5,40),out,0,0,rot);
+    // Rolled outer bead, stepped barrel, sidewall moulding and stamped ribs.
+    const ring=(profile,mat,n=48)=>w.put(mat,surface(Array.from({length:n+1},(_,i)=>{
+      const f=i*2*pi/n
+      return profile.map(([xx,r])=>[out*xx,r*Math.cos(f),r*Math.sin(f)])
+    })))
+    ring([[.62,rimR*.916],[.923,rimR*.932],[.973,rimR*.969],[1.026,rimR*.977]],dark)
+    ring([[.965,rimR*.928],[1.013,rimR*.939],[1.022,rimR*.959]],alloy)
+    for(const u of [.27,.43]){
+      const rr=lerp(rimR,R,u)
+      ring([[.997,rr-.002],[1.013,rr],[.997,rr+.002]],rubber)
+    }
+    for(let j=0;j<80;j++){
+      const f=j*2*pi/80
+      if(Math.sin(3*f)<-.12)continue
+      const at=(t,r)=>[out*1.007,Math.cos(t)*r,Math.sin(t)*r]
+      const r=lerp(rimR,R,.52),q=lerp(rimR,R,.78)
+      w.put(gap,surface([[at(f,r),at(f+.011,r)],[at(f+.021,q),at(f+.032,q)]]))
+    }
+    w.put(alloy,new T.TorusGeometry(rimR,.007,5,48),out,0,0,rot);
     w.put(rubber,new T.TorusGeometry(rimR+.018,.004,4,40),out*.99,0,0,rot);
     w.line(trim,[-out,0,0],[out*.62,0,0],rimR,32);
-    w.line(disc,[out*.63,0,0],[out*.724,0,0],rimR*.85,30);
-    w.box(red,out*.791,0,-rimR*.71,.036,rimR*.81,.061,.014);
+    w.line(hotDisc,[out*.63,0,0],[out*.724,0,0],rimR*.85,48);
+    ring([[.725,rimR*.39],[.736,rimR*.44],[.746,rimR*.48]],dark,28)
+    for(const t of [.51,.68,.821]){
+      ring([[.727,rimR*t],[.729,rimR*t+.002]],alloy,36)
+    }
+    if(sport||muscle||range||rally){
+      for(let j=0;j<14;j++){
+        const f=j*2*pi/14
+        const at=(r,a)=>[out*.733,Math.cos(f+a)*r*rimR,Math.sin(f+a)*r*rimR]
+        w.put(gap,surface([[at(.564,.08),at(.564,.107)],[at(.788,0),at(.788,.017)]]))
+      }
+    }
+    w.box(red,out*.79,0,-rimR*.691,.032,rimR*.793,rimR*.311,.014);
+    for(const u of [-1,1]){
+      w.box(red,out*.811,u*rimR*.24,-rimR*.705,.039,rimR*.259,rimR*.33,.009);
+      w.line(red,[out*.804,u*rimR*.16,-rimR*.606],[out*.94,u*rimR*.16,-rimR*.606],rimR*.093,10)
+    }
     w.put(dark,new T.TorusGeometry(rimR*.855,.006,4,32),out*.719,0,0,rot);
     w.put(alloy,new T.TorusGeometry(rimR*.92,.0038,4,32),out*.958,0,0,rot);
     for(let i=0;i<18;i++){
       const y=Math.cos(i*pi/9)*rimR*.723,z=Math.sin(i*pi/9)*rimR*.723;
       w.line(trim,[out*.718,y,z],[out*.735,y,z],.006,4);
     }
-    const count=[5,6,9,10,5,7,6,8,4,6,7,8,5,5,12,7,8,5,6,10,6,8,5,14,4,15,6,5,7,8,10,6,6,14,12,5,8,5,3,6,8,5,8,12,14,5,6][index];
+    const count=[5,6,9,10,5,7,6,8,4,6,7,8,5,5,12,7,8,5,6,10,6,8,5,14,4,15,6,5,7,8,10,6,6,14,12,5,8,5,3,6,8,5,8,12,14,5,6,10][index];
     for(let i=0;i<count;i++){
       const th=i*2*pi/count;
       const r=rimR;
@@ -1385,20 +1458,20 @@ export function createCar(index=0,color){
       const span=Math.min(pi/count*.76,.326);
       const along=(r0,a0,h)=>[out*h,Math.cos(th+a0)*r*r0,Math.sin(th+a0)*r*r0];
       for(const dir of fork?[-1,1]:[0]){
-        const bands=[[.23,.0,span*.9,1.113],[.456,.028,span*.484,1.013],[.82,.163,span*.326,.974],[.99,.187,span*.397,.985]];
+        const bands=[[.218,.0,span*.94,1.113],[.364,.017,span*.612,1.065],[.55,.083,span*.346,1.021],[.812,.197,span*.253,1.043],[.924,.244,span*.32,1.023],[.988,.251,span*.452,.967]];
         const section=bands.map(([rad,phase,width,depth])=>{
           const theta=dir*phase;
-          return [along(rad,theta-width,depth-.21),along(rad,theta-width,depth),along(rad,theta+width,depth),along(rad,theta+width,depth-.21)];
+          return [along(rad,theta-width,depth-.165),along(rad,theta-width,depth-.033),along(rad,theta-width*.81,depth),along(rad,theta+width*.81,depth),along(rad,theta+width,depth-.033),along(rad,theta+width,depth-.165)];
         });
         w.put(dark,surface(section));
         w.put(light,surface(bands.map(([rad,phase,width,depth])=>[
-          along(rad,dir*phase-width*.79,depth+.009),along(rad,dir*phase+width*.53,depth+.009)
+          along(rad,dir*phase-width*.79,depth+.012),along(rad,dir*phase+width*.21,depth+.012)
         ])));
       }
     }
     if(phantom||gClass||range||limousine){
-      w.line(alloy,[out*1.071,0,0],[out*1.121,0,0],phantom?.14:.084,28);
-      if(phantom)w.put(alloy,new T.TorusGeometry(rimR*.94,.012,5,32),out*1.033,0,0,rot);
+      w.line(alloy,[out*1.071,0,0],[out*1.121,0,0],cullinan?.081:phantom?.14:.084,28);
+      if(phantom&&!cullinan)w.put(alloy,new T.TorusGeometry(rimR*.94,.012,5,32),out*1.033,0,0,rot);
     }
     if(is(8,9,10,11,13,20,38)){
       w.line(disc,[out*.923,0,0],[out*1.089,0,0],rimR*.831,28);
@@ -1417,10 +1490,18 @@ export function createCar(index=0,color){
       }
     }
     for(let i=0;i<5;i++){const y=.054*Math.cos(i*pi*.4),z=.054*Math.sin(i*pi*.4);w.line(alloy,[out*1.09,y,z],[out*1.14,y,z],.008);}
+    w.put(alloy,new T.TorusGeometry(.034,.0035,4,20),out*1.134,0,0,rot)
+    w.line(dark,[out*1.137,0,0],[out*1.149,0,0],.029,18)
+    for(let j=0;j<5;j++){
+      const t=j*pi*.4,y=.054*Math.cos(t),z=.054*Math.sin(t)
+      w.line(gap,[out*1.081,y,z],[out*1.105,y,z],.015,10)
+      w.line(dark,[out*1.131,y,z],[out*1.145,y,z],.0055,6)
+    }
     w.finish();
     // Merge spokes, lug nuts and rotor by finish. Keep the fixed caliper independent.
     const finishes=new Map([[spoke,[]],[tyre,[]]]);
     for(const sub of [...wheel.children]){
+      if(sub.material===hotDisc)continue;
       if(sub.material===red){uprights.push([wheel,sub]);continue}
       const finish=sub.material===rubber||sub.material===gap?tyre:spoke;
       const g=sub.geometry,p=g.attributes.position,rgb=new Uint8Array(p.count*3),color=sub.material.color;
@@ -1439,5 +1520,5 @@ export function createCar(index=0,color){
     }
     wheel.rotation.order='YXZ';
   }
-  return {eye,model:{a,b,d,arch,step,rz,waist,sport,muscle,pickup,open,roofWidth,width,flank,shoulder,base,trim,alloy,dark,gap,paint,crown,belt,truck,hatch,tailStart,noseEnd,tail,nose,cowl,back,r1,r2,glass},root,wheels,brakes,lights,parts,steeringWheel,reverse,indicators,setGauges};
+  return {eye,hotDisc,model:{plateY,a,b,d,arch,step,rz,waist,sport,muscle,pickup,open,roofWidth,width,flank,shoulder,base,trim,alloy,dark,gap,paint,crown,belt,truck,hatch,tailStart,noseEnd,tail,nose,cowl,back,r1,r2,glass},root,wheels,brakes,lights,parts,steeringWheel,reverse,indicators,setGauges};
 }

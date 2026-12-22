@@ -8,7 +8,7 @@
 
 | Experience | Start here | What you can do |
 | :-- | :-- | :-- |
-| 🏁 **Extreme Descent V6** | [Play ↗](https://thealphasigmas.github.io/gamesbygtaastra6.3/extreme-descent/) · [Source](./extreme-descent/) | Drive, tune and recover 47 vehicles; run a stunt challenge or compare game damage in the crash lab. |
+| 🏁 **Extreme Descent V8** | [Play ↗](https://thealphasigmas.github.io/gamesbygtaastra6.3/extreme-descent/) · [Source](./extreme-descent/) | Choose from 48 vehicles, tackle hairpin bends on 10 mountain routes or compare braking in dry and wet conditions. |
 | ✨ **ATELIER** | [Open studio ↗](https://thealphasigmas.github.io/gamesbygtaastra6.3/atelier/) · [Source](./atelier/) | Orbit and customize 3D products, save a design locally or export the current view. |
 | 🚆 **Mumbai Local: City Ride V4** | [Ride ↗](https://thealphasigmas.github.io/gamesbygtaastra6.3/mumbai-local/) · [Source](./mumbai-local/) | Board as a passenger or take the controls along Mumbai's Harbour Line corridor. |
 | 🚜 **MITTI: Village Works V5** | [Operate ↗](https://thealphasigmas.github.io/gamesbygtaastra6.3/mitti/) · [Source](./mitti/) | Dig, swing and dump a bucket load, then switch tools for a demolition job. |
@@ -19,7 +19,7 @@
 Screenshots from the published browser builds. Select an image to open the demo.
 
 <table>
-<tr><td width="50%" valign="top"><a href="https://thealphasigmas.github.io/gamesbygtaastra6.3/extreme-descent/"><img src="readme-media/extreme-descent-v6.webp" alt="V6 start screen showing the Fortuner and driving modes" width="100%"><br><strong>Extreme Descent V6</strong></a></td><td width="50%" valign="top"><a href="https://thealphasigmas.github.io/gamesbygtaastra6.3/atelier/"><img src="readme-media/atelier-watch.webp" alt="Watch customizer with dial and strap settings" width="100%"><br><strong>ATELIER 3D</strong></a></td></tr>
+<tr><td width="50%" valign="top"><a href="https://thealphasigmas.github.io/gamesbygtaastra6.3/extreme-descent/"><img src="readme-media/extreme-descent-v8.jpg" alt="Rolls-Royce Cullinan descending Malshej Ghat in the rain" width="100%"><br><strong>Extreme Descent V8</strong></a></td><td width="50%" valign="top"><a href="https://thealphasigmas.github.io/gamesbygtaastra6.3/atelier/"><img src="readme-media/atelier-watch.webp" alt="Watch customizer with dial and strap settings" width="100%"><br><strong>ATELIER 3D</strong></a></td></tr>
 <tr><td width="50%" valign="top"><a href="https://thealphasigmas.github.io/gamesbygtaastra6.3/mumbai-local/"><img src="readme-media/mumbai-local.webp" alt="Panvel platform beside the AC local with boarding and driving controls" width="100%"><br><strong>Mumbai Local · City Ride</strong></a></td><td width="50%" valign="top"><a href="https://thealphasigmas.github.io/gamesbygtaastra6.3/mitti/"><img src="readme-media/mitti.webp" alt="Backhoe with the breaker tool beside a brick workshop" width="100%"><br><strong>MITTI · Village Works</strong></a></td></tr>
 <tr><td width="50%" valign="top"><a href="https://thealphasigmas.github.io/gamesbygtaastra6.3/beyond-infinity/?safe=1"><img src="readme-media/beyond-infinity.webp" alt="Earth in Explore mode with the solar-system selector" width="100%"><br><strong>Beyond Infinity</strong></a></td><td></td></tr>
 </table>
@@ -27,9 +27,9 @@ Screenshots from the published browser builds. Select an image to open the demo.
 ## What to try
 
 <details open>
-<summary><strong>01 · Extreme Descent — take a vehicle down Konkan Ghat</strong></summary>
+<summary><strong>01 · Extreme Descent — drive Malshej Ghat in the rain</strong></summary>
 
-Open **Tracks → Normal brakes → Konkan Ghat** for a timed run; repeat a layout to race your best ghost. For something different, try **Kesar Basin Free Drive**, **Mountain Rescue** with fragile cargo, or a **Door strike** in the crash lab. The road editor lets you build and test short custom courses.
+Open **Drive → Mountain passes**, choose the Rolls-Royce Cullinan and select **Malshej Ghat** for a 21 km descent. For a shorter run, try **Sahyadri Sprint**. Use the garage to compare stopping distances or open **Playground → Stunt park** for the corkscrew, wall ride and broken bridge.
 
 | Key | Action |
 | :-- | :-- |
@@ -38,7 +38,7 @@ Open **Tracks → Normal brakes → Konkan Ghat** for a timed run; repeat a layo
 | <kbd>R</kbd> / <kbd>F</kbd> | Right the car without repairing / repair damage |
 | <kbd>F4</kbd> | Replay |
 
-This link is the **V6 Pages build**. Handling, damage and crash-lab results are gameplay approximations, not vehicle safety data. [Offline instructions](./extreme-descent/README.md) · [Playtest notes](./extreme-descent/PLAYTEST.md) · [Handling guide](./extreme-descent/HANDLING.md)
+The **V8 Pages build** uses simulated handling, braking and damage. The numbers are gameplay estimates. [Offline instructions](./extreme-descent/README.md) · [Vehicle measurements](./extreme-descent/performance.csv) · [Mountain route tests](./extreme-descent/passes.test.mjs)
 
 </details>
 

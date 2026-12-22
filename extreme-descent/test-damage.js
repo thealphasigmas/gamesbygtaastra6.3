@@ -11,7 +11,7 @@ for (const [i,spec] of cars.entries()) {
   const d=new Damage(scene,car,spec,{ground:()=>0});
   const paint=car.root.children.find(o=>o.isMesh&&o.material.name==='Paint').geometry.attributes.position;
   const original=paint.array.slice();
-  if(i===33)assert(d.panels.some(p=>p.hinge==='hood'&&p.name==='Alloy')); // contrasting Phantom bonnet
+  if(i===33||i===47)assert(d.panels.some(p=>p.hinge==='hood'&&p.name==='Alloy')); // contrasting Rolls-Royce bonnets
   else assert(d.coated.some(o=>o.parent.name==='hood'));
   assert(d.coated.some(o=>o.parent.name==='fl'));
   for(const o of d.coated)assert(o.geometry.attributes.intact);
@@ -61,7 +61,7 @@ for (const [i,spec] of cars.entries()) {
     d.repair();
     d.hit(20,0,spec.height*.38,spec.length*.47,v);
     const rearEngineDamage=d.engine;
-    assert(i===38||i>=45?rearEngineDamage>frontEngineDamage:frontEngineDamage>rearEngineDamage);
+    assert([38,45,46].includes(i)?rearEngineDamage>frontEngineDamage:frontEngineDamage>rearEngineDamage);
     d.repair();
   }
   d.repair();

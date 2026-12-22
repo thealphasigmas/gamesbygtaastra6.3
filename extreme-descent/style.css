@@ -100,3 +100,43 @@ h1{font:clamp(60px,min(10.8vw,16vh),210px)/.84 Race;margin:2.5vh 0 5vh -.03em;te
  footer{bottom:2vh}#selection{display:flex;gap:5px}.choice>button:first-child{min-width:0;max-width:18vw;margin:0}
  .choice b{font-size:15px}.choice{gap:3px}.choice+.choice{padding-left:6px}
 }
+#panel[data-screen=tours]{background:#07111bea}
+#panel[data-screen=tours] .inner{width:min(960px,94%);max-width:none;margin:auto;padding:24px 0 50px}
+#panel[data-screen=tours] h2{margin:7px 0 18px}
+.tourgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.tourgrid button{display:block;text-align:left;padding:16px 18px;border-radius:10px;border:1px solid #ffffff24;background:linear-gradient(150deg,#1d3040,#101c28);overflow:hidden}
+.tourgrid button:hover,.tourgrid button:focus-visible{border-color:var(--route);background:#203644}
+.tourgrid svg{width:100%;height:52px;stroke:var(--route);stroke-width:3;fill:none}
+.tourgrid strong,.tourgrid span{display:block}
+.tourgrid strong{font:italic 26px Race;text-transform:uppercase}
+.tourgrid span,.brief{font:15px Text;color:#bfced8;margin:4px 0 14px}
+.tourgrid b{font-size:12px;letter-spacing:.12em;color:var(--route)}
+.pickbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.pickbar>*{border:1px solid #ffffff42;border-radius:6px;background:#172838;padding:11px;max-width:100%}
+.pickbar button,.resume7{color:#74efcf}.resume7{padding:10px 0 18px}
+#panel input[type=text],#panel input[maxlength]{background:#142536;border:1px solid #778494;padding:6px;width:135px}
+#menu #selection .choice:not(:first-child){display:none}
+#menu #selection .choice button:not(:first-child){display:none}
+#menu #selection .choice button:first-child:after{content:'CHANGE CAR ↗';color:#72eedc;font-size:11px;letter-spacing:.1em}
+@media(max-width:580px){#destinations{display:flex;flex-wrap:wrap}.tourgrid{grid-template-columns:1fr 1fr;gap:7px}.tourgrid button{padding:9px}.tourgrid strong{font-size:20px}.tourgrid span{font-size:13px}.tourgrid b{font-size:10px;letter-spacing:0}.pickbar select{width:52%}}
+#bag7{position:absolute;left:29%;right:29%;bottom:-13%;height:54%;border-radius:50%;background:radial-gradient(ellipse at 43% 34%,#f7f0da 8%,#c5bda9 43%,#b0a894 45%,#dfdaca 49%,#877e74 75%);animation:inflate7 1.2s forwards}
+@keyframes inflate7{0%{transform:translateY(80%) scale(.1)}10%,57%{transform:none}100%{transform:translateY(70%) scale(.6)}}
+#rain7{position:absolute;inset:0 0 35%;overflow:hidden;background:radial-gradient(ellipse 2px 5px at 13% 46%,#eef6ff58,transparent),radial-gradient(ellipse 3px 4px at 77% 17%,#eef6ff63,transparent);background-size:87px 109px,111px 84px;animation:drip7 2s linear infinite}
+#rain7:before,#rain7:after{content:'';position:absolute;bottom:-4%;left:44%;height:77%;width:6px;border-radius:6px;background:#151b20;transform-origin:bottom;animation:wipe7 1.65s infinite alternate}#rain7:after{left:77%}
+@keyframes wipe7{0%,8%{transform:rotate(-82deg)}100%{transform:rotate(12deg)}}
+@keyframes drip7{to{background-position:0 109px,0 84px}}
+#panel[data-screen=passes]{background:#07111bf4}
+#panel[data-screen=passes] .inner{width:min(960px,94%);max-width:none;margin:auto;padding:24px 0 50px}
+#panel[data-screen=passes] h2{margin:6px 0 14px}
+.passForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:2px 26px}
+.passTop{display:flex;align-items:stretch;gap:6px;margin:8px 0 14px}
+.passTop button,summary{font:600 14px Text;padding:10px;border-radius:7px;background:#29415a77;color:#d3e8fa;border:1px solid #91bcdf38;cursor:pointer}
+.passTop button.chosen,.passTop button:hover{background:#cdf2ea;color:#132438}
+#panel details{margin-bottom:18px}
+#panel summary{background:none;display:inline-block}
+#panel[data-screen=passes] .tourgrid strong{margin-top:9px}
+.scan8{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;border-radius:35px;overflow:hidden}
+.scan8 div{text-align:center;font:15px Text;padding:12px 2px;color:white}
+.scan8 b{display:block;font:20px Race}
+@media(max-width:580px){.passTop button{font-size:12px;flex:1;padding:8px}.passForm .row select{max-width:70%}}
+.passForm .row select{width:70%;font-size:14px}
